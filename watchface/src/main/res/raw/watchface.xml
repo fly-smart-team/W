@@ -40,7 +40,7 @@
 <Font family="SYNC_TO_DEVICE" size="20" color="#FF4FD1E8" weight="BOLD"/>
 </TimeText>
 </DigitalClock>
-<PartText x="262" y="278" width="40" height="26">
+<PartText x="254" y="278" width="40" height="26">
 <Text align="START" ellipsis="TRUE">
 <Font family="SYNC_TO_DEVICE" size="16" color="#FF4FD1E8" weight="BOLD">Z</Font>
 </Text>
@@ -108,7 +108,7 @@
 <Font family="SYNC_TO_DEVICE" size="18" color="#FF4FD1E8" weight="BOLD"/>
 </TimeText>
 </DigitalClock>
-<PartText x="262" y="228" width="40" height="24">
+<PartText x="254" y="228" width="40" height="24">
 <Text align="START" ellipsis="TRUE">
 <Font family="SYNC_TO_DEVICE" size="14" color="#FF4FD1E8" weight="BOLD">Z</Font>
 </Text>
@@ -162,7 +162,7 @@
 <Font family="SYNC_TO_DEVICE" size="17" color="#FF4FD1E8" weight="BOLD"/>
 </TimeText>
 </DigitalClock>
-<PartText x="262" y="302" width="40" height="23">
+<PartText x="254" y="302" width="40" height="23">
 <Text align="START" ellipsis="TRUE">
 <Font family="SYNC_TO_DEVICE" size="13" color="#FF4FD1E8" weight="BOLD">Z</Font>
 </Text>
@@ -190,7 +190,7 @@
 </ListConfiguration>
 <ComplicationSlot slotId="0" displayName="slot_flight" x="0" y="0" width="450" height="450" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
 <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" primaryProvider="com.flysmart.crewwatch/com.flysmart.crewwatch.complication.FlightComplicationService" primaryProviderType="SHORT_TEXT"/>
-<BoundingBox x="110" y="80" width="230" height="70"/>
+<BoundingBox x="0" y="0" width="450" height="450"/>
 <Complication type="SHORT_TEXT">
 <Group name="slot_flight_g" x="0" y="0" width="450" height="450">
 <ListConfiguration id="style">
@@ -239,7 +239,7 @@
 </ComplicationSlot>
 <ComplicationSlot slotId="1" displayName="slot_showup" x="0" y="0" width="450" height="450" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
 <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" primaryProvider="com.flysmart.crewwatch/com.flysmart.crewwatch.complication.ShowupComplicationService" primaryProviderType="SHORT_TEXT"/>
-<BoundingBox x="300" y="60" width="130" height="140"/>
+<BoundingBox x="0" y="0" width="450" height="450"/>
 <Complication type="SHORT_TEXT">
 <Group name="slot_showup_g" x="0" y="0" width="450" height="450">
 <ListConfiguration id="style">
@@ -308,7 +308,7 @@
 </ComplicationSlot>
 <ComplicationSlot slotId="2" displayName="slot_depart" x="0" y="0" width="450" height="450" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
 <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" primaryProvider="com.flysmart.crewwatch/com.flysmart.crewwatch.complication.DepartComplicationService" primaryProviderType="SHORT_TEXT"/>
-<BoundingBox x="140" y="370" width="170" height="70"/>
+<BoundingBox x="0" y="0" width="450" height="450"/>
 <Complication type="SHORT_TEXT">
 <Group name="slot_depart_g" x="0" y="0" width="450" height="450">
 <ListConfiguration id="style">
@@ -377,7 +377,7 @@
 </ComplicationSlot>
 <ComplicationSlot slotId="3" displayName="slot_alarm" x="0" y="0" width="450" height="450" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
 <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" primaryProvider="com.flysmart.crewwatch/com.flysmart.crewwatch.complication.AlarmComplicationService" primaryProviderType="SHORT_TEXT"/>
-<BoundingBox x="20" y="60" width="130" height="140"/>
+<BoundingBox x="0" y="0" width="450" height="450"/>
 <Complication type="SHORT_TEXT">
 <Group name="slot_alarm_g" x="0" y="0" width="450" height="450">
 <ListConfiguration id="style">
@@ -452,7 +452,7 @@
 </ComplicationSlot>
 <ComplicationSlot slotId="4" displayName="slot_left" x="0" y="0" width="450" height="450" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
 <DefaultProviderPolicy defaultSystemProvider="HEART_RATE" defaultSystemProviderType="SHORT_TEXT"/>
-<BoundingBox x="60" y="300" width="120" height="50"/>
+<BoundingBox x="55" y="312" width="170" height="104"/>
 <Complication type="SHORT_TEXT">
 <Group name="slot_left_g" x="0" y="0" width="450" height="450">
 <ListConfiguration id="style">
@@ -504,7 +504,7 @@
 </ComplicationSlot>
 <ComplicationSlot slotId="5" displayName="slot_right" x="0" y="0" width="450" height="450" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
 <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT"/>
-<BoundingBox x="270" y="300" width="120" height="50"/>
+<BoundingBox x="225" y="312" width="170" height="104"/>
 <Complication type="SHORT_TEXT">
 <Group name="slot_right_g" x="0" y="0" width="450" height="450">
 <ListConfiguration id="style">

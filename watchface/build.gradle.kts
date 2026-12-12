@@ -11,8 +11,8 @@ android {
         applicationId = "com.flysmart.crewwatch.watchface"
         minSdk = 34 // Watch Face Format v2 = Wear OS 5 이상
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = 3
+        versionName = "0.3"
     }
 
     buildTypes {

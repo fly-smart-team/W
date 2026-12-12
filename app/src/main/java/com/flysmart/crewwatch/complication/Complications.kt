@@ -80,8 +80,9 @@ class FlightComplicationService : BaseComplicationService() {
             return CplxContent(short, "$start-$end", "${today.type.label} $start–$end")
         }
         val f = ScheduleLogic.nextFlight(duties, now) ?: return null
-        val leg = f.firstLeg ?: return null
-        return CplxContent(leg.flt, "${leg.dep}-${f.lastLeg?.arr ?: leg.arr}", Fmt.flightLine(f))
+        // 다음에 탈 구간 (이미 출발한 구간은 건너뜀). 왕복이라도 GMP-GMP 대신 GMP-RSU 처럼 보임
+        val leg = f.legs.firstOrNull { it.sta.isAfter(now) } ?: f.firstLeg ?: return null
+        return CplxContent(leg.flt, "${leg.dep}-${leg.arr}", Fmt.flightLine(f))
     }
 }
 

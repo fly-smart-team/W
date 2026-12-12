@@ -79,7 +79,7 @@ def utc_clock(y, size=20):
             '<Localization timeZone="UTC"/>'
             f'<TimeText format="hh:mm" hourFormat="24" align="CENTER" x="0" y="0" width="150" height="{size+8}">'
             f'<Font family="SYNC_TO_DEVICE" size="{size}" color="{CY}" weight="BOLD"/></TimeText></DigitalClock>'
-            + text(262, y + 2, 40, size + 6, size - 4, CY, "Z", "BOLD", "START"))
+            + text(254, y + 2, 40, size + 6, size - 4, CY, "Z", "BOLD", "START"))
 
 def weather(x, y, w=120, size=16):
     return ('<Condition><Expressions><Expression name="hasWeather"><![CDATA[[WEATHER.IS_AVAILABLE] == 1]]></Expression></Expressions>'
@@ -103,32 +103,32 @@ def row(y, label, color):  # 시안 E의 한 줄
             )
 
 slots = [
-    slot(0, "slot_flight", "FlightComplicationService", bbox(110, 80, 230, 70), styles(
+    slot(0, "slot_flight", "FlightComplicationService", bbox(0, 0, 450, 450), styles(
         band=text(80, 110, 290, 34, 24, WHT, tmpl("%s  %s", T, TT), "BOLD"),
         board=ctext(196, 316, 44, 17, WHT, tmpl("%s  %s", T, TT)),
         next=text(80, 330, 290, 30, 19, WHT, tmpl("%s  %s", T, TT), "BOLD"),
     )),
-    slot(1, "slot_showup", "ShowupComplicationService", bbox(300, 60, 130, 140), styles(
+    slot(1, "slot_showup", "ShowupComplicationService", bbox(0, 0, 450, 450), styles(
         band=arc(204, 14, 112, CY, 36) + ctext(196, 14, 112, 24, "#FF041418", tmpl("SHOW %s", T)),
         board=row(300, "SHOW", CY),
         next=ctext(198, 312, 48, 28, CY, tmpl("SHOW %s", T)),
     )),
-    slot(2, "slot_depart", "DepartComplicationService", bbox(140, 370, 170, 70), styles(
+    slot(2, "slot_depart", "DepartComplicationService", bbox(0, 0, 450, 450), styles(
         band=arc(204, 132, 228, MAG, 36) + ctext(212, 228, 132, 24, "#FF1F0624", tmpl("STD %s", T), "COUNTER_CLOCKWISE"),
         board=row(344, "STD", MAG),
         next=ctext(214, 228, 132, 28, MAG, tmpl("STD %s", T), "COUNTER_CLOCKWISE"),
     )),
-    slot(3, "slot_alarm", "AlarmComplicationService", bbox(20, 60, 130, 140), styles(
+    slot(3, "slot_alarm", "AlarmComplicationService", bbox(0, 0, 450, 450), styles(
         band=arc(204, 248, 346, AMB, 36) + ctext(196, 248, 346, 24, "#FF1A1206", tmpl("ALM %s", T)),
         board=row(256, "ALM", AMB),
         next=rrect(130, 112, 190, 44, 22, "#FF2B2111") + text(130, 120, 190, 30, 21, AMB, tmpl("ALM %s", T), "BOLD"),
     )),
-    slot(4, "slot_left", None, bbox(60, 300, 120, 50), styles(
+    slot(4, "slot_left", None, bbox(55, 312, 170, 104), styles(
         band=text(80, 318, 140, 26, 15, GRY, tmpl("%s %s", TT, T), ambient_alpha=0),
         board=text(70, 388, 150, 24, 13, GRY, tmpl("%s %s", TT, T), ambient_alpha=0),
         next=text(60, 368, 160, 24, 14, GRY, tmpl("%s %s", TT, T), ambient_alpha=0),
     ), system_default="HEART_RATE"),
-    slot(5, "slot_right", None, bbox(270, 300, 120, 50), styles(
+    slot(5, "slot_right", None, bbox(225, 312, 170, 104), styles(
         band=text(230, 318, 140, 26, 15, GRY, tmpl("%s %s", T, TT), ambient_alpha=0),
         board=text(230, 388, 150, 24, 13, GRY, tmpl("%s %s", T, TT), ambient_alpha=0),
         next=text(230, 368, 160, 24, 14, GRY, tmpl("%s %s", T, TT), ambient_alpha=0),
