@@ -189,7 +189,7 @@
 </ListOption>
 </ListConfiguration>
 <ComplicationSlot slotId="0" displayName="slot_flight" x="0" y="0" width="450" height="450" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
-<DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" primaryProvider="com.flysmart.crewwatch/com.flysmart.crewwatch.complication.FlightComplicationService" primaryProviderType="SHORT_TEXT"/>
+<DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" primaryProvider="com.flysmart.crewwatch/com.flysmart.crewwatch.complication.FlightComplicationService" primaryProviderType="SHORT_TEXT"/>
 <BoundingBox x="110" y="80" width="230" height="70"/>
 <Complication type="SHORT_TEXT">
 <Group name="slot_flight_g" x="0" y="0" width="450" height="450">
@@ -238,7 +238,7 @@
 </Complication>
 </ComplicationSlot>
 <ComplicationSlot slotId="1" displayName="slot_showup" x="0" y="0" width="450" height="450" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
-<DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" primaryProvider="com.flysmart.crewwatch/com.flysmart.crewwatch.complication.ShowupComplicationService" primaryProviderType="SHORT_TEXT"/>
+<DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" primaryProvider="com.flysmart.crewwatch/com.flysmart.crewwatch.complication.ShowupComplicationService" primaryProviderType="SHORT_TEXT"/>
 <BoundingBox x="300" y="60" width="130" height="140"/>
 <Complication type="SHORT_TEXT">
 <Group name="slot_showup_g" x="0" y="0" width="450" height="450">
@@ -307,7 +307,7 @@
 </Complication>
 </ComplicationSlot>
 <ComplicationSlot slotId="2" displayName="slot_depart" x="0" y="0" width="450" height="450" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
-<DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" primaryProvider="com.flysmart.crewwatch/com.flysmart.crewwatch.complication.DepartComplicationService" primaryProviderType="SHORT_TEXT"/>
+<DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" primaryProvider="com.flysmart.crewwatch/com.flysmart.crewwatch.complication.DepartComplicationService" primaryProviderType="SHORT_TEXT"/>
 <BoundingBox x="140" y="370" width="170" height="70"/>
 <Complication type="SHORT_TEXT">
 <Group name="slot_depart_g" x="0" y="0" width="450" height="450">
@@ -376,7 +376,7 @@
 </Complication>
 </ComplicationSlot>
 <ComplicationSlot slotId="3" displayName="slot_alarm" x="0" y="0" width="450" height="450" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
-<DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" primaryProvider="com.flysmart.crewwatch/com.flysmart.crewwatch.complication.AlarmComplicationService" primaryProviderType="SHORT_TEXT"/>
+<DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" primaryProvider="com.flysmart.crewwatch/com.flysmart.crewwatch.complication.AlarmComplicationService" primaryProviderType="SHORT_TEXT"/>
 <BoundingBox x="20" y="60" width="130" height="140"/>
 <Complication type="SHORT_TEXT">
 <Group name="slot_alarm_g" x="0" y="0" width="450" height="450">

@@ -46,7 +46,7 @@ T, TT = "[COMPLICATION.TEXT]", "[COMPLICATION.TITLE]"
 
 def slot(sid, name, provider, bounding, content, system_default=None):
     if provider:
-        pol = (f'<DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" '
+        pol = (f'<DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" '
                f'primaryProvider="{PKG}/{PKG}.complication.{provider}" primaryProviderType="SHORT_TEXT"/>')
     else:
         pol = f'<DefaultProviderPolicy defaultSystemProvider="{system_default}" defaultSystemProviderType="SHORT_TEXT"/>'
