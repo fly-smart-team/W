@@ -71,8 +71,8 @@ fun HomeScreen(refresh: Int, onOpenSettings: () -> Unit) {
 
     val nowI = now.toInstant()
     val today = now.toLocalDate()
-    val todayDuty = ScheduleLogic.today(duties, today)
-    val nextWork = ScheduleLogic.nextWorking(duties, today)
+    val focusDuty = ScheduleLogic.focus(duties, today, nowI)
+    val nextWork = focusDuty?.let { ScheduleLogic.nextWorking(duties, it.date) }
     val nextFlight = ScheduleLogic.nextFlight(duties, nowI)
     val upcoming = ScheduleLogic.upcoming(duties, today)
     val nextAlarm = AlarmPlanner.nextAny(duties, settings, nowI)
@@ -94,7 +94,7 @@ fun HomeScreen(refresh: Int, onOpenSettings: () -> Unit) {
                 item {
                     Hero(
                         now = now,
-                        todayDuty = todayDuty,
+                        todayDuty = focusDuty,
                         nextWork = nextWork,
                         nextAlarm = nextAlarm,
                         modifier = Modifier
@@ -144,7 +144,14 @@ private fun Hero(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("${Fmt.day(now.toLocalDate())} · TODAY", color = Palette.Gray, fontSize = 11.sp)
+        val today = now.toLocalDate()
+        val focusDate = todayDuty?.date ?: today
+        val dayTag = when (focusDate) {
+            today -> "${Fmt.day(today)} · TODAY"
+            today.plusDays(1) -> "${Fmt.day(focusDate)} · 내일"
+            else -> "${Fmt.day(focusDate)} · 다음 근무"
+        }
+        Text(dayTag, color = if (focusDate != today) Palette.Cyan else Palette.Gray, fontSize = 11.sp)
         DutyHeader(todayDuty)
         Text(
             HM.format(now),

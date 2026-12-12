@@ -23,6 +23,23 @@ object ScheduleLogic {
     fun nextWorking(duties: List<Duty>, date: LocalDate): Duty? =
         duties.firstOrNull { it.date.isAfter(date) && it.type != DutyType.OFF && it.type != DutyType.LAYOVER }
 
+    /** 듀티가 이미 끝났는지 (비행은 마지막 도착, 스탠바이·리저브는 종료 시각 기준) */
+    fun isFinished(d: Duty, now: Instant): Boolean = when (d.type) {
+        DutyType.FLIGHT -> d.lastLeg?.sta?.isBefore(now) ?: false
+        DutyType.HOME_SBY, DutyType.COMPANY_SBY, DutyType.RESERVE -> d.end?.isBefore(now) ?: false
+        DutyType.LAYOVER, DutyType.OFF -> true
+    }
+
+    /**
+     * 첫 화면에 크게 보여줄 듀티.
+     * 오늘 듀티가 진행 중이거나 남아 있으면 오늘 것, 이미 끝났거나 OFF면 다음 근무.
+     */
+    fun focus(duties: List<Duty>, date: LocalDate, now: Instant): Duty? {
+        val t = today(duties, date)
+        if (t != null && !isFinished(t, now)) return t
+        return nextWorking(duties, date)
+    }
+
     /** 아직 끝나지 않은 가장 가까운 비행 */
     fun nextFlight(duties: List<Duty>, now: Instant): Duty? =
         duties.firstOrNull { it.type == DutyType.FLIGHT && (it.lastLeg?.sta ?: Instant.EPOCH).isAfter(now) }

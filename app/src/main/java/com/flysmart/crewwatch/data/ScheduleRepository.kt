@@ -20,13 +20,21 @@ object ScheduleRepository {
     private const val KEY_JSON = "json"
 
     fun load(context: Context): List<Duty> {
+        // 1순위: 저장된 스케줄  2순위: app/src/main/assets/schedule.json  3순위: 샘플
         val json = context.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(KEY_JSON, null)
+            ?: readAsset(context)
         if (json.isNullOrBlank()) return SampleSchedule.build()
         return try {
             parse(json).sortedWith(compareBy({ it.date }, { it.showup ?: it.start ?: Instant.EPOCH }))
         } catch (e: Exception) {
             SampleSchedule.build()
         }
+    }
+
+    private fun readAsset(context: Context): String? = try {
+        context.assets.open("schedule.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+    } catch (e: Exception) {
+        null
     }
 
     fun save(context: Context, json: String) {
