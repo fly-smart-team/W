@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "CrewWatch"
 include(":app")
+include(":watchface")

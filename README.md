@@ -76,6 +76,24 @@ calendar.url=복사한웹앱URL?token=TOKEN값
 
 구간 시각은 각 공항 현지시각으로 읽습니다. 새 외항은 스크립트의 `AIRPORT_TZ`에 추가하세요.
 
+## 전용 워치페이스 (watchface 모듈)
+
+코드 없이 XML만으로 만든 워치페이스(Watch Face Format v2)입니다. 스케줄 정보는 Crew Watch 앱의 컴플리케이션에서 받아오므로 **앱이 먼저 설치되어 있어야** 합니다.
+
+- **스타일 3종 (꾸미기에서 선택):** 3색 밴드(D) / 카운트다운 보드(E) / 다음 일정 강조(F)
+- **칸 6개:** 비행, 쇼업, 출발 STD, 알람 (기본: Crew Watch) + 왼쪽·오른쪽 (기본: 심박, 걸음 수 / 원하는 정보로 변경 가능)
+- **그 외:** 큰 현재 시각, UTC 시각, 날짜, 날씨 온도, 상시표시(AOD) 때는 색 띠를 숨김
+
+### 설치
+
+1. Android Studio 오른쪽 세로 막대의 **Gradle(코끼리 아이콘)** → `CrewWatch → watchface → Tasks → install → installDebug` 더블클릭
+2. 워치 화면을 길게 누름 → 오른쪽 끝 **+ 워치페이스 추가** → **Crew Watch Face**
+3. 다시 길게 누름 → **꾸미기** → 스타일 선택, 각 칸이 Crew Watch 항목으로 되어 있는지 확인 (비어 있으면 직접 선택)
+
+### 디자인 고치기
+
+`watchface/generate_watchface.py`를 수정하고 실행하면 `res/raw/watchface.xml`이 다시 만들어집니다.
+
 ## 상시표시(AOD)
 
 손목을 내려도 앱이 꺼지지 않고 어두운 화면으로 계속 표시됩니다. 워치 설정 → 디스플레이 → **상시표시(Always On Display)**가 켜져 있어야 합니다.

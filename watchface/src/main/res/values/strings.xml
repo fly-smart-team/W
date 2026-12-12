@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Crew Watch Face</string>
+    <string name="cfg_style">스타일</string>
+    <string name="style_band">3색 밴드</string>
+    <string name="style_board">카운트다운 보드</string>
+    <string name="style_next">다음 일정 강조</string>
+    <string name="slot_flight">비행</string>
+    <string name="slot_showup">쇼업</string>
+    <string name="slot_depart">출발 STD</string>
+    <string name="slot_alarm">알람</string>
+    <string name="slot_left">왼쪽 칸</string>
+    <string name="slot_right">오른쪽 칸</string>
+</resources>
