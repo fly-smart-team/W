@@ -127,3 +127,28 @@ app/src/main/java/com/flysmart/crewwatch/
 ├── ui/             오늘 화면, 설정 화면, 색상
 └── complication/   워치페이스 칸 4종
 ```
+
+## 진행 상황 (2026-12-12 기준)
+
+**완료**
+- 워치 앱: 오늘·다음 듀티 화면, 쇼업 전·출발 알람, 설정, 상시표시, 컴플리케이션 4종
+- 스케줄: 구글 캘린더 #iflight 일정 12/12~12/19를 앱에 내장 (assets/schedule.json)
+- 전용 워치페이스: 워치 9(SM-L350)에 적용 완료, 3색 밴드 스타일 확인
+
+**다음 할 일**
+1. 12/13 04:25(또는 설정값) 쇼업 알람이 실제로 울렸는지 확인
+2. 구글 캘린더 연동: Apps Script 배포 + local.properties에 calendar.url 추가 (위 "구글 캘린더 연동" 참고)
+3. 워치페이스 다른 스타일(카운트다운 보드, 다음 일정 강조) 실제 화면 확인 후 위치 조정
+4. Android Gradle Plugin·Kotlin 업그레이드 (앱이 안정된 뒤)
+
+## 다시 시작할 때 (맥)
+
+1. Android Studio 열기 → **⌘T** (최신 코드 받기)
+2. 워치: 개발자 옵션 → 무선 디버깅 켜기 → 화면의 IP:포트 확인
+3. 터미널: `adb connect IP:포트` (페어링은 다시 할 필요 없음)
+4. 빌드: Android Studio에서 `gradle :app:assembleDebug :watchface:assembleDebug` 실행
+5. 설치:
+   ```
+   adb -s IP:포트 install -r ~/StudioProjects/w/app/build/outputs/apk/debug/app-debug.apk
+   adb -s IP:포트 install -r ~/StudioProjects/w/watchface/build/outputs/apk/debug/watchface-debug.apk
+   ```
