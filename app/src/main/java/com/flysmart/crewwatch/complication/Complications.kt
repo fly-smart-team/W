@@ -19,6 +19,7 @@ import com.flysmart.crewwatch.data.ScheduleLogic
 import com.flysmart.crewwatch.data.ScheduleRepository
 import com.flysmart.crewwatch.data.SettingsStore
 import com.flysmart.crewwatch.ui.MainActivity
+import com.flysmart.crewwatch.ui.SettingsActivity
 import java.time.Instant
 import java.time.LocalDate
 
@@ -29,6 +30,9 @@ data class CplxContent(val shortText: String, val title: String, val longText: S
 abstract class BaseComplicationService : SuspendingComplicationDataSourceService() {
 
     abstract val preview: CplxContent
+
+    /** 칸을 눌렀을 때 열 화면 (기본: 앱 첫 화면) */
+    open val tapActivity: Class<*> = MainActivity::class.java
     abstract fun content(context: Context, now: Instant): CplxContent?
 
     override fun getPreviewData(type: ComplicationType): ComplicationData? = build(type, preview)
@@ -40,7 +44,7 @@ abstract class BaseComplicationService : SuspendingComplicationDataSourceService
 
     private fun build(type: ComplicationType, c: CplxContent): ComplicationData? {
         val tap = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java),
+            this, tapActivity.name.hashCode(), Intent(this, tapActivity).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val desc = PlainComplicationText.Builder(c.longText).build()
@@ -111,6 +115,9 @@ class DepartComplicationService : BaseComplicationService() {
 /** 다음 알람 */
 class AlarmComplicationService : BaseComplicationService() {
     override val preview = CplxContent("04:40", "ALM", "알람 04:40")
+
+    // ALM 칸을 누르면 알람 설정 화면이 열림
+    override val tapActivity: Class<*> = SettingsActivity::class.java
 
     override fun content(context: Context, now: Instant): CplxContent? {
         val a = AlarmPlanner.nextAny(ScheduleRepository.load(context), SettingsStore.load(context), now) ?: return null

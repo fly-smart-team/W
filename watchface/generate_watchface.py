@@ -39,8 +39,8 @@ def rrect(x, y, w, h, r, color, ambient_hide=True):
             f'<Fill color="{color}"/></RoundRectangle></PartDraw>')
 
 def styles(**by_style):
-    opts = "".join(f'<ListOption id="{s}"><Group name="opt_{s}_{next(_ids)}" x="0" y="0" width="450" height="450">{by_style.get(s, "")}</Group></ListOption>' for s in STYLES)
-    return f'<ListConfiguration id="style">{opts}</ListConfiguration>'
+    # 3색 밴드 1종만 사용 (2026-12-12 결정). 다른 스타일 내용은 무시
+    return by_style.get("band", "")
 
 T, TT = "[COMPLICATION.TEXT]", "[COMPLICATION.TITLE]"
 
@@ -56,6 +56,10 @@ def slot(sid, name, provider, bounding, content, system_default=None):
             f'</ComplicationSlot>')
 
 def bbox(x, y, w, h): return f'<BoundingBox x="{x}" y="{y}" width="{w}" height="{h}"/>'
+
+def barc(start, end, r=204, thick=50):
+    return (f'<BoundingArc centerX="{C}" centerY="{C}" width="{2*r}" height="{2*r}" thickness="{thick}" '
+            f'startAngle="{start}" endAngle="{end}"/>')
 
 # ---------- 공통이 아닌 장식 (스타일별) ----------
 band_ticks = arc(232, 0, 360, "#FF24272D", 4, extra=' dashIntervals="1.5 10.6"')
@@ -87,12 +91,12 @@ def weather(x, y, w=120, size=16):
             + text(x, y, w, 24, size, GRY, tmpl("%d°", "[WEATHER.TEMPERATURE]"), ambient_alpha=0)
             + '</Compare></Condition>')
 
-scene_style = styles(
-    band=band_ticks + date_line(150) + main_clock(172, 92) + utc_clock(276) + weather(165, 118),
+scene_style = '<Group name="base" x="0" y="0" width="450" height="450">' + styles(
+    band=band_ticks + date_line(150) + main_clock(172, 92) + utc_clock(276) + weather(165, 348),
     board=board_ring + board_now + date_line(122, 15) + main_clock(142, 76) + utc_clock(226, 18) + weather(165, 96, size=14),
     next=next_ticks + main_clock(170, 96) + text(90, 278, 270, 24, 15, GRY,
             tmpl("%s.%s %s", "[MONTH]", "[DAY]", "[DAY_OF_WEEK_S]")) + utc_clock(300, 17) + weather(165, 70, size=14),
-)
+) + '</Group>'
 
 # ---------- 정보 칸 6개 ----------
 def row(y, label, color):  # 시안 E의 한 줄
@@ -103,32 +107,32 @@ def row(y, label, color):  # 시안 E의 한 줄
             )
 
 slots = [
-    slot(0, "slot_flight", "FlightComplicationService", bbox(0, 0, 450, 450), styles(
+    slot(0, "slot_flight", "FlightComplicationService", bbox(80, 104, 290, 44), styles(
         band=text(80, 110, 290, 34, 24, WHT, tmpl("%s  %s", T, TT), "BOLD"),
         board=ctext(196, 316, 44, 17, WHT, tmpl("%s  %s", T, TT)),
         next=text(80, 330, 290, 30, 19, WHT, tmpl("%s  %s", T, TT), "BOLD"),
     )),
-    slot(1, "slot_showup", "ShowupComplicationService", bbox(0, 0, 450, 450), styles(
+    slot(1, "slot_showup", "ShowupComplicationService", barc(14, 112), styles(
         band=arc(204, 14, 112, CY, 36) + ctext(196, 14, 112, 24, "#FF041418", tmpl("SHOW %s", T)),
         board=row(300, "SHOW", CY),
         next=ctext(198, 312, 48, 28, CY, tmpl("SHOW %s", T)),
     )),
-    slot(2, "slot_depart", "DepartComplicationService", bbox(0, 0, 450, 450), styles(
+    slot(2, "slot_depart", "DepartComplicationService", barc(132, 228), styles(
         band=arc(204, 132, 228, MAG, 36) + ctext(212, 228, 132, 24, "#FF1F0624", tmpl("STD %s", T), "COUNTER_CLOCKWISE"),
         board=row(344, "STD", MAG),
         next=ctext(214, 228, 132, 28, MAG, tmpl("STD %s", T), "COUNTER_CLOCKWISE"),
     )),
-    slot(3, "slot_alarm", "AlarmComplicationService", bbox(0, 0, 450, 450), styles(
+    slot(3, "slot_alarm", "AlarmComplicationService", barc(248, 346), styles(
         band=arc(204, 248, 346, AMB, 36) + ctext(196, 248, 346, 24, "#FF1A1206", tmpl("ALM %s", T)),
         board=row(256, "ALM", AMB),
         next=rrect(130, 112, 190, 44, 22, "#FF2B2111") + text(130, 120, 190, 30, 21, AMB, tmpl("ALM %s", T), "BOLD"),
     )),
-    slot(4, "slot_left", None, bbox(55, 312, 170, 104), styles(
+    slot(4, "slot_left", None, bbox(75, 312, 150, 38), styles(
         band=text(80, 318, 140, 26, 15, GRY, tmpl("%s %s", TT, T), ambient_alpha=0),
         board=text(70, 388, 150, 24, 13, GRY, tmpl("%s %s", TT, T), ambient_alpha=0),
         next=text(60, 368, 160, 24, 14, GRY, tmpl("%s %s", TT, T), ambient_alpha=0),
     ), system_default="HEART_RATE"),
-    slot(5, "slot_right", None, bbox(225, 312, 170, 104), styles(
+    slot(5, "slot_right", None, bbox(225, 312, 150, 38), styles(
         band=text(230, 318, 140, 26, 15, GRY, tmpl("%s %s", T, TT), ambient_alpha=0),
         board=text(230, 388, 150, 24, 13, GRY, tmpl("%s %s", T, TT), ambient_alpha=0),
         next=text(230, 368, 160, 24, 14, GRY, tmpl("%s %s", T, TT), ambient_alpha=0),
@@ -139,11 +143,6 @@ xml = ('<?xml version="1.0" encoding="utf-8"?>\n'
        '<WatchFace width="450" height="450" clipShape="CIRCLE">'
        '<Metadata key="CLOCK_TYPE" value="DIGITAL"/>'
        '<Metadata key="PREVIEW_TIME" value="04:12:00"/>'
-       '<UserConfigurations><ListConfiguration id="style" displayName="cfg_style" defaultValue="band">'
-       '<ListOption id="band" displayName="style_band"/>'
-       '<ListOption id="board" displayName="style_board"/>'
-       '<ListOption id="next" displayName="style_next"/>'
-       '</ListConfiguration></UserConfigurations>'
        '<Scene backgroundColor="#ff000000">'
        + scene_style + "".join(slots) +
        '</Scene></WatchFace>\n')

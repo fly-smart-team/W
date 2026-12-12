@@ -2,17 +2,8 @@
 <WatchFace width="450" height="450" clipShape="CIRCLE">
 <Metadata key="CLOCK_TYPE" value="DIGITAL"/>
 <Metadata key="PREVIEW_TIME" value="04:12:00"/>
-<UserConfigurations>
-<ListConfiguration id="style" displayName="cfg_style" defaultValue="band">
-<ListOption id="band" displayName="style_band"/>
-<ListOption id="board" displayName="style_board"/>
-<ListOption id="next" displayName="style_next"/>
-</ListConfiguration>
-</UserConfigurations>
 <Scene backgroundColor="#ff000000">
-<ListConfiguration id="style">
-<ListOption id="band">
-<Group name="opt_band_0" x="0" y="0" width="450" height="450">
+<Group name="base" x="0" y="0" width="450" height="450">
 <PartDraw x="0" y="0" width="450" height="450">
 <Variant mode="AMBIENT" target="alpha" value="0"/>
 <Arc centerX="225" centerY="225" width="464" height="464" startAngle="0" endAngle="360">
@@ -52,7 +43,7 @@
 </Expression>
 </Expressions>
 <Compare expression="hasWeather">
-<PartText x="165" y="118" width="120" height="24">
+<PartText x="165" y="348" width="120" height="24">
 <Variant mode="AMBIENT" target="alpha" value="0"/>
 <Text align="CENTER" ellipsis="TRUE">
 <Font family="SYNC_TO_DEVICE" size="16" color="#FFA6A6AD" weight="NORMAL">
@@ -64,138 +55,11 @@
 </Compare>
 </Condition>
 </Group>
-</ListOption>
-<ListOption id="board">
-<Group name="opt_board_1" x="0" y="0" width="450" height="450">
-<PartDraw x="0" y="0" width="450" height="450">
-<Variant mode="AMBIENT" target="alpha" value="0"/>
-<Arc centerX="225" centerY="225" width="434" height="434" startAngle="0" endAngle="360">
-<Stroke color="#FF15171B" thickness="8" cap="BUTT"/>
-</Arc>
-</PartDraw>
-<PartDraw x="0" y="0" width="450" height="450">
-<Variant mode="AMBIENT" target="alpha" value="0"/>
-<Arc centerX="225" centerY="225" width="452" height="452" startAngle="0" endAngle="360">
-<Stroke color="#FF4A4F59" thickness="8" cap="BUTT" dashIntervals="2.5 56.7"/>
-</Arc>
-</PartDraw>
-<Group name="nowMarker" x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5">
-<Transform target="angle" value="[HOUR_0_23_MINUTE] * 15"/>
-<PartDraw x="0" y="0" width="450" height="450">
-<Line startX="225" startY="2" endX="225" endY="26">
-<Stroke color="#FFF2F2F2" thickness="5" cap="ROUND"/>
-</Line>
-</PartDraw>
-</Group>
-<PartText x="100" y="122" width="250" height="26">
-<Text align="CENTER" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="15" color="#FFA6A6AD" weight="NORMAL">
-<Template>%s.%s %s<Parameter expression="[MONTH]"/>
-<Parameter expression="[DAY]"/>
-<Parameter expression="[DAY_OF_WEEK_S]"/>
-</Template>
-</Font>
-</Text>
-</PartText>
-<DigitalClock x="0" y="142" width="450" height="83">
-<TimeText format="hh:mm" hourFormat="24" align="CENTER" x="0" y="0" width="450" height="83">
-<Font family="SYNC_TO_DEVICE" size="76" color="#FFF2F2F2" weight="BOLD"/>
-</TimeText>
-</DigitalClock>
-<DigitalClock x="150" y="226" width="150" height="26">
-<Localization timeZone="UTC"/>
-<TimeText format="hh:mm" hourFormat="24" align="CENTER" x="0" y="0" width="150" height="26">
-<Font family="SYNC_TO_DEVICE" size="18" color="#FF4FD1E8" weight="BOLD"/>
-</TimeText>
-</DigitalClock>
-<PartText x="254" y="228" width="40" height="24">
-<Text align="START" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="14" color="#FF4FD1E8" weight="BOLD">Z</Font>
-</Text>
-</PartText>
-<Condition>
-<Expressions>
-<Expression name="hasWeather">
-<![CDATA[[WEATHER.IS_AVAILABLE] == 1]]>
-</Expression>
-</Expressions>
-<Compare expression="hasWeather">
-<PartText x="165" y="96" width="120" height="24">
-<Variant mode="AMBIENT" target="alpha" value="0"/>
-<Text align="CENTER" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="14" color="#FFA6A6AD" weight="NORMAL">
-<Template>%d°<Parameter expression="[WEATHER.TEMPERATURE]"/>
-</Template>
-</Font>
-</Text>
-</PartText>
-</Compare>
-</Condition>
-</Group>
-</ListOption>
-<ListOption id="next">
-<Group name="opt_next_2" x="0" y="0" width="450" height="450">
-<PartDraw x="0" y="0" width="450" height="450">
-<Variant mode="AMBIENT" target="alpha" value="0"/>
-<Arc centerX="225" centerY="225" width="464" height="464" startAngle="0" endAngle="360">
-<Stroke color="#FF24272D" thickness="4" cap="BUTT" dashIntervals="1.5 22.8"/>
-</Arc>
-</PartDraw>
-<DigitalClock x="0" y="170" width="450" height="105">
-<TimeText format="hh:mm" hourFormat="24" align="CENTER" x="0" y="0" width="450" height="105">
-<Font family="SYNC_TO_DEVICE" size="96" color="#FFF2F2F2" weight="BOLD"/>
-</TimeText>
-</DigitalClock>
-<PartText x="90" y="278" width="270" height="24">
-<Text align="CENTER" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="15" color="#FFA6A6AD" weight="NORMAL">
-<Template>%s.%s %s<Parameter expression="[MONTH]"/>
-<Parameter expression="[DAY]"/>
-<Parameter expression="[DAY_OF_WEEK_S]"/>
-</Template>
-</Font>
-</Text>
-</PartText>
-<DigitalClock x="150" y="300" width="150" height="25">
-<Localization timeZone="UTC"/>
-<TimeText format="hh:mm" hourFormat="24" align="CENTER" x="0" y="0" width="150" height="25">
-<Font family="SYNC_TO_DEVICE" size="17" color="#FF4FD1E8" weight="BOLD"/>
-</TimeText>
-</DigitalClock>
-<PartText x="254" y="302" width="40" height="23">
-<Text align="START" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="13" color="#FF4FD1E8" weight="BOLD">Z</Font>
-</Text>
-</PartText>
-<Condition>
-<Expressions>
-<Expression name="hasWeather">
-<![CDATA[[WEATHER.IS_AVAILABLE] == 1]]>
-</Expression>
-</Expressions>
-<Compare expression="hasWeather">
-<PartText x="165" y="70" width="120" height="24">
-<Variant mode="AMBIENT" target="alpha" value="0"/>
-<Text align="CENTER" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="14" color="#FFA6A6AD" weight="NORMAL">
-<Template>%d°<Parameter expression="[WEATHER.TEMPERATURE]"/>
-</Template>
-</Font>
-</Text>
-</PartText>
-</Compare>
-</Condition>
-</Group>
-</ListOption>
-</ListConfiguration>
 <ComplicationSlot slotId="0" displayName="slot_flight" x="0" y="0" width="450" height="450" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
 <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" primaryProvider="com.flysmart.crewwatch/com.flysmart.crewwatch.complication.FlightComplicationService" primaryProviderType="SHORT_TEXT"/>
-<BoundingBox x="0" y="0" width="450" height="450"/>
+<BoundingBox x="80" y="104" width="290" height="44"/>
 <Complication type="SHORT_TEXT">
 <Group name="slot_flight_g" x="0" y="0" width="450" height="450">
-<ListConfiguration id="style">
-<ListOption id="band">
-<Group name="opt_band_3" x="0" y="0" width="450" height="450">
 <PartText x="80" y="110" width="290" height="34">
 <Text align="CENTER" ellipsis="TRUE">
 <Font family="SYNC_TO_DEVICE" size="24" color="#FFF2F2F2" weight="BOLD">
@@ -206,45 +70,13 @@
 </Text>
 </PartText>
 </Group>
-</ListOption>
-<ListOption id="board">
-<Group name="opt_board_4" x="0" y="0" width="450" height="450">
-<PartText x="0" y="0" width="450" height="450">
-<TextCircular centerX="225" centerY="225" width="392" height="392" startAngle="316" endAngle="44" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="17" color="#FFF2F2F2" weight="BOLD">
-<Template>%s  %s<Parameter expression="[COMPLICATION.TEXT]"/>
-<Parameter expression="[COMPLICATION.TITLE]"/>
-</Template>
-</Font>
-</TextCircular>
-</PartText>
-</Group>
-</ListOption>
-<ListOption id="next">
-<Group name="opt_next_5" x="0" y="0" width="450" height="450">
-<PartText x="80" y="330" width="290" height="30">
-<Text align="CENTER" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="19" color="#FFF2F2F2" weight="BOLD">
-<Template>%s  %s<Parameter expression="[COMPLICATION.TEXT]"/>
-<Parameter expression="[COMPLICATION.TITLE]"/>
-</Template>
-</Font>
-</Text>
-</PartText>
-</Group>
-</ListOption>
-</ListConfiguration>
-</Group>
 </Complication>
 </ComplicationSlot>
 <ComplicationSlot slotId="1" displayName="slot_showup" x="0" y="0" width="450" height="450" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
 <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" primaryProvider="com.flysmart.crewwatch/com.flysmart.crewwatch.complication.ShowupComplicationService" primaryProviderType="SHORT_TEXT"/>
-<BoundingBox x="0" y="0" width="450" height="450"/>
+<BoundingArc centerX="225" centerY="225" width="408" height="408" thickness="50" startAngle="14" endAngle="112"/>
 <Complication type="SHORT_TEXT">
 <Group name="slot_showup_g" x="0" y="0" width="450" height="450">
-<ListConfiguration id="style">
-<ListOption id="band">
-<Group name="opt_band_6" x="0" y="0" width="450" height="450">
 <PartDraw x="0" y="0" width="450" height="450">
 <Variant mode="AMBIENT" target="alpha" value="0"/>
 <Arc centerX="225" centerY="225" width="408" height="408" startAngle="14" endAngle="112">
@@ -260,60 +92,13 @@
 </TextCircular>
 </PartText>
 </Group>
-</ListOption>
-<ListOption id="board">
-<Group name="opt_board_7" x="0" y="0" width="450" height="450">
-<PartDraw x="110" y="300" width="230" height="38">
-<Variant mode="AMBIENT" target="alpha" value="0"/>
-<RoundRectangle x="0" y="0" width="230" height="38" cornerRadiusX="10" cornerRadiusY="10">
-<Fill color="#FF0F1013"/>
-</RoundRectangle>
-</PartDraw>
-<PartDraw x="110" y="300" width="5" height="38">
-<Variant mode="AMBIENT" target="alpha" value="0"/>
-<RoundRectangle x="0" y="0" width="5" height="38" cornerRadiusX="2" cornerRadiusY="2">
-<Fill color="#FF4FD1E8"/>
-</RoundRectangle>
-</PartDraw>
-<PartText x="124" y="307" width="70" height="24">
-<Text align="START" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="15" color="#FF4FD1E8" weight="BOLD">SHOW</Font>
-</Text>
-</PartText>
-<PartText x="170" y="302" width="120" height="34">
-<Text align="CENTER" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="27" color="#FFF2F2F2" weight="BOLD">
-<Template>%s<Parameter expression="[COMPLICATION.TEXT]"/>
-</Template>
-</Font>
-</Text>
-</PartText>
-</Group>
-</ListOption>
-<ListOption id="next">
-<Group name="opt_next_8" x="0" y="0" width="450" height="450">
-<PartText x="0" y="0" width="450" height="450">
-<TextCircular centerX="225" centerY="225" width="396" height="396" startAngle="312" endAngle="48" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="28" color="#FF4FD1E8" weight="BOLD">
-<Template>SHOW %s<Parameter expression="[COMPLICATION.TEXT]"/>
-</Template>
-</Font>
-</TextCircular>
-</PartText>
-</Group>
-</ListOption>
-</ListConfiguration>
-</Group>
 </Complication>
 </ComplicationSlot>
 <ComplicationSlot slotId="2" displayName="slot_depart" x="0" y="0" width="450" height="450" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
 <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" primaryProvider="com.flysmart.crewwatch/com.flysmart.crewwatch.complication.DepartComplicationService" primaryProviderType="SHORT_TEXT"/>
-<BoundingBox x="0" y="0" width="450" height="450"/>
+<BoundingArc centerX="225" centerY="225" width="408" height="408" thickness="50" startAngle="132" endAngle="228"/>
 <Complication type="SHORT_TEXT">
 <Group name="slot_depart_g" x="0" y="0" width="450" height="450">
-<ListConfiguration id="style">
-<ListOption id="band">
-<Group name="opt_band_9" x="0" y="0" width="450" height="450">
 <PartDraw x="0" y="0" width="450" height="450">
 <Variant mode="AMBIENT" target="alpha" value="0"/>
 <Arc centerX="225" centerY="225" width="408" height="408" startAngle="132" endAngle="228">
@@ -329,60 +114,13 @@
 </TextCircular>
 </PartText>
 </Group>
-</ListOption>
-<ListOption id="board">
-<Group name="opt_board_10" x="0" y="0" width="450" height="450">
-<PartDraw x="110" y="344" width="230" height="38">
-<Variant mode="AMBIENT" target="alpha" value="0"/>
-<RoundRectangle x="0" y="0" width="230" height="38" cornerRadiusX="10" cornerRadiusY="10">
-<Fill color="#FF0F1013"/>
-</RoundRectangle>
-</PartDraw>
-<PartDraw x="110" y="344" width="5" height="38">
-<Variant mode="AMBIENT" target="alpha" value="0"/>
-<RoundRectangle x="0" y="0" width="5" height="38" cornerRadiusX="2" cornerRadiusY="2">
-<Fill color="#FFE86BFF"/>
-</RoundRectangle>
-</PartDraw>
-<PartText x="124" y="351" width="70" height="24">
-<Text align="START" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="15" color="#FFE86BFF" weight="BOLD">STD</Font>
-</Text>
-</PartText>
-<PartText x="170" y="346" width="120" height="34">
-<Text align="CENTER" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="27" color="#FFF2F2F2" weight="BOLD">
-<Template>%s<Parameter expression="[COMPLICATION.TEXT]"/>
-</Template>
-</Font>
-</Text>
-</PartText>
-</Group>
-</ListOption>
-<ListOption id="next">
-<Group name="opt_next_11" x="0" y="0" width="450" height="450">
-<PartText x="0" y="0" width="450" height="450">
-<TextCircular centerX="225" centerY="225" width="428" height="428" startAngle="228" endAngle="132" direction="COUNTER_CLOCKWISE" align="CENTER" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="28" color="#FFE86BFF" weight="BOLD">
-<Template>STD %s<Parameter expression="[COMPLICATION.TEXT]"/>
-</Template>
-</Font>
-</TextCircular>
-</PartText>
-</Group>
-</ListOption>
-</ListConfiguration>
-</Group>
 </Complication>
 </ComplicationSlot>
 <ComplicationSlot slotId="3" displayName="slot_alarm" x="0" y="0" width="450" height="450" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
 <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT" primaryProvider="com.flysmart.crewwatch/com.flysmart.crewwatch.complication.AlarmComplicationService" primaryProviderType="SHORT_TEXT"/>
-<BoundingBox x="0" y="0" width="450" height="450"/>
+<BoundingArc centerX="225" centerY="225" width="408" height="408" thickness="50" startAngle="248" endAngle="346"/>
 <Complication type="SHORT_TEXT">
 <Group name="slot_alarm_g" x="0" y="0" width="450" height="450">
-<ListConfiguration id="style">
-<ListOption id="band">
-<Group name="opt_band_12" x="0" y="0" width="450" height="450">
 <PartDraw x="0" y="0" width="450" height="450">
 <Variant mode="AMBIENT" target="alpha" value="0"/>
 <Arc centerX="225" centerY="225" width="408" height="408" startAngle="248" endAngle="346">
@@ -398,66 +136,13 @@
 </TextCircular>
 </PartText>
 </Group>
-</ListOption>
-<ListOption id="board">
-<Group name="opt_board_13" x="0" y="0" width="450" height="450">
-<PartDraw x="110" y="256" width="230" height="38">
-<Variant mode="AMBIENT" target="alpha" value="0"/>
-<RoundRectangle x="0" y="0" width="230" height="38" cornerRadiusX="10" cornerRadiusY="10">
-<Fill color="#FF0F1013"/>
-</RoundRectangle>
-</PartDraw>
-<PartDraw x="110" y="256" width="5" height="38">
-<Variant mode="AMBIENT" target="alpha" value="0"/>
-<RoundRectangle x="0" y="0" width="5" height="38" cornerRadiusX="2" cornerRadiusY="2">
-<Fill color="#FFFFB547"/>
-</RoundRectangle>
-</PartDraw>
-<PartText x="124" y="263" width="70" height="24">
-<Text align="START" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="15" color="#FFFFB547" weight="BOLD">ALM</Font>
-</Text>
-</PartText>
-<PartText x="170" y="258" width="120" height="34">
-<Text align="CENTER" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="27" color="#FFF2F2F2" weight="BOLD">
-<Template>%s<Parameter expression="[COMPLICATION.TEXT]"/>
-</Template>
-</Font>
-</Text>
-</PartText>
-</Group>
-</ListOption>
-<ListOption id="next">
-<Group name="opt_next_14" x="0" y="0" width="450" height="450">
-<PartDraw x="130" y="112" width="190" height="44">
-<Variant mode="AMBIENT" target="alpha" value="0"/>
-<RoundRectangle x="0" y="0" width="190" height="44" cornerRadiusX="22" cornerRadiusY="22">
-<Fill color="#FF2B2111"/>
-</RoundRectangle>
-</PartDraw>
-<PartText x="130" y="120" width="190" height="30">
-<Text align="CENTER" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="21" color="#FFFFB547" weight="BOLD">
-<Template>ALM %s<Parameter expression="[COMPLICATION.TEXT]"/>
-</Template>
-</Font>
-</Text>
-</PartText>
-</Group>
-</ListOption>
-</ListConfiguration>
-</Group>
 </Complication>
 </ComplicationSlot>
 <ComplicationSlot slotId="4" displayName="slot_left" x="0" y="0" width="450" height="450" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
 <DefaultProviderPolicy defaultSystemProvider="HEART_RATE" defaultSystemProviderType="SHORT_TEXT"/>
-<BoundingBox x="55" y="312" width="170" height="104"/>
+<BoundingBox x="75" y="312" width="150" height="38"/>
 <Complication type="SHORT_TEXT">
 <Group name="slot_left_g" x="0" y="0" width="450" height="450">
-<ListConfiguration id="style">
-<ListOption id="band">
-<Group name="opt_band_15" x="0" y="0" width="450" height="450">
 <PartText x="80" y="318" width="140" height="26">
 <Variant mode="AMBIENT" target="alpha" value="0"/>
 <Text align="CENTER" ellipsis="TRUE">
@@ -469,47 +154,13 @@
 </Text>
 </PartText>
 </Group>
-</ListOption>
-<ListOption id="board">
-<Group name="opt_board_16" x="0" y="0" width="450" height="450">
-<PartText x="70" y="388" width="150" height="24">
-<Variant mode="AMBIENT" target="alpha" value="0"/>
-<Text align="CENTER" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="13" color="#FFA6A6AD" weight="NORMAL">
-<Template>%s %s<Parameter expression="[COMPLICATION.TITLE]"/>
-<Parameter expression="[COMPLICATION.TEXT]"/>
-</Template>
-</Font>
-</Text>
-</PartText>
-</Group>
-</ListOption>
-<ListOption id="next">
-<Group name="opt_next_17" x="0" y="0" width="450" height="450">
-<PartText x="60" y="368" width="160" height="24">
-<Variant mode="AMBIENT" target="alpha" value="0"/>
-<Text align="CENTER" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="14" color="#FFA6A6AD" weight="NORMAL">
-<Template>%s %s<Parameter expression="[COMPLICATION.TITLE]"/>
-<Parameter expression="[COMPLICATION.TEXT]"/>
-</Template>
-</Font>
-</Text>
-</PartText>
-</Group>
-</ListOption>
-</ListConfiguration>
-</Group>
 </Complication>
 </ComplicationSlot>
 <ComplicationSlot slotId="5" displayName="slot_right" x="0" y="0" width="450" height="450" supportedTypes="SHORT_TEXT" isCustomizable="TRUE">
 <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT"/>
-<BoundingBox x="225" y="312" width="170" height="104"/>
+<BoundingBox x="225" y="312" width="150" height="38"/>
 <Complication type="SHORT_TEXT">
 <Group name="slot_right_g" x="0" y="0" width="450" height="450">
-<ListConfiguration id="style">
-<ListOption id="band">
-<Group name="opt_band_18" x="0" y="0" width="450" height="450">
 <PartText x="230" y="318" width="140" height="26">
 <Variant mode="AMBIENT" target="alpha" value="0"/>
 <Text align="CENTER" ellipsis="TRUE">
@@ -520,37 +171,6 @@
 </Font>
 </Text>
 </PartText>
-</Group>
-</ListOption>
-<ListOption id="board">
-<Group name="opt_board_19" x="0" y="0" width="450" height="450">
-<PartText x="230" y="388" width="150" height="24">
-<Variant mode="AMBIENT" target="alpha" value="0"/>
-<Text align="CENTER" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="13" color="#FFA6A6AD" weight="NORMAL">
-<Template>%s %s<Parameter expression="[COMPLICATION.TEXT]"/>
-<Parameter expression="[COMPLICATION.TITLE]"/>
-</Template>
-</Font>
-</Text>
-</PartText>
-</Group>
-</ListOption>
-<ListOption id="next">
-<Group name="opt_next_20" x="0" y="0" width="450" height="450">
-<PartText x="230" y="368" width="160" height="24">
-<Variant mode="AMBIENT" target="alpha" value="0"/>
-<Text align="CENTER" ellipsis="TRUE">
-<Font family="SYNC_TO_DEVICE" size="14" color="#FFA6A6AD" weight="NORMAL">
-<Template>%s %s<Parameter expression="[COMPLICATION.TEXT]"/>
-<Parameter expression="[COMPLICATION.TITLE]"/>
-</Template>
-</Font>
-</Text>
-</PartText>
-</Group>
-</ListOption>
-</ListConfiguration>
 </Group>
 </Complication>
 </ComplicationSlot>
