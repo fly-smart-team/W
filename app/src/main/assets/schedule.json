@@ -1,0 +1,35 @@
+{
+  "source": "Google Calendar #iflight (2026-12-12 가져옴, 시각은 UTC)",
+  "duties": [
+    { "type": "HOME_SBY", "date": "2026-12-12",
+      "start": "2026-12-11T19:00:00Z", "end": "2026-12-12T07:00:00Z", "note": "T_STBY ICN 04:00–16:00" },
+
+    { "type": "FLIGHT", "date": "2026-12-13", "showup": "2026-12-12T22:25:00Z", "note": "SU GMP 07:25",
+      "legs": [
+        { "flt": "KE8731Z", "dep": "GMP", "arr": "RSU", "std": "2026-12-12T23:25:00Z", "sta": "2026-12-13T00:25:00Z", "acft": "A321" },
+        { "flt": "KE8732Z", "dep": "RSU", "arr": "GMP", "std": "2026-12-13T01:05:00Z", "sta": "2026-12-13T02:05:00Z", "acft": "A321" },
+        { "flt": "KE8947Z", "dep": "GMP", "arr": "CJU", "std": "2026-12-13T02:45:00Z", "sta": "2026-12-13T04:00:00Z", "acft": "A321" },
+        { "flt": "KE8950Z", "dep": "CJU", "arr": "GMP", "std": "2026-12-13T04:40:00Z", "sta": "2026-12-13T05:55:00Z", "acft": "A321" }
+      ] },
+
+    { "type": "FLIGHT", "date": "2026-12-14", "showup": "2026-12-14T10:25:00Z", "note": "SU ICN 19:25",
+      "legs": [
+        { "flt": "KE357Z", "dep": "ICN", "arr": "CAN", "std": "2026-12-14T12:00:00Z", "sta": "2026-12-14T16:05:00Z", "acft": "2QB" }
+      ] },
+
+    { "type": "LAYOVER", "date": "2026-12-15", "place": "CAN" },
+
+    { "type": "FLIGHT", "date": "2026-12-16", "showup": "2026-12-15T15:55:00Z", "note": "SU CAN 23:55 현지",
+      "legs": [
+        { "flt": "KE358Z", "dep": "CAN", "arr": "ICN", "std": "2026-12-15T17:15:00Z", "sta": "2026-12-15T20:40:00Z", "acft": "2QB" }
+      ] },
+
+    { "type": "OFF", "date": "2026-12-17", "note": "ATDO" },
+
+    { "type": "FLIGHT", "date": "2026-12-18", "showup": "2026-12-18T10:25:00Z", "note": "SU ICN 19:25",
+      "legs": [
+        { "flt": "KE739", "dep": "ICN", "arr": "KIX", "std": "2026-12-18T12:00:00Z", "sta": "2026-12-18T13:45:00Z", "acft": "3QR" },
+        { "flt": "KE740", "dep": "KIX", "arr": "ICN", "std": "2026-12-18T15:15:00Z", "sta": "2026-12-18T17:15:00Z", "acft": "3QR" }
+      ] }
+  ]
+}

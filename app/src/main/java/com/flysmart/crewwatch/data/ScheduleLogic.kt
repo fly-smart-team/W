@@ -128,7 +128,8 @@ object Fmt {
 
     fun flightLine(d: Duty): String {
         val first = d.firstLeg ?: return d.type.label
-        val route = (listOf(first.dep) + d.legs.map { it.arr }).joinToString(" → ")
+        val sep = if (d.legs.size > 1) "-" else " → "
+        val route = (listOf(first.dep) + d.legs.map { it.arr }).joinToString(sep)
         return "${first.flt} $route"
     }
 
