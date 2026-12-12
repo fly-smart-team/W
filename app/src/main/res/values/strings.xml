@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Crew Watch</string>
+    <string name="cplx_flight">다음 비행</string>
+    <string name="cplx_showup">쇼업 시각</string>
+    <string name="cplx_depart">출발 시각 (STD)</string>
+    <string name="cplx_alarm">다음 알람</string>
+</resources>
