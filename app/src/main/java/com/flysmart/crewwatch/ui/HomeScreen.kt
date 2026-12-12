@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +41,7 @@ import androidx.wear.compose.material.PositionIndicator
 import androidx.wear.compose.material.Scaffold
 import androidx.wear.compose.material.Text
 import com.flysmart.crewwatch.data.AlarmPlanner
+import com.flysmart.crewwatch.data.AlarmSettings
 import com.flysmart.crewwatch.data.Fmt
 import com.flysmart.crewwatch.data.PlannedAlarm
 import com.flysmart.crewwatch.data.ScheduleLogic
@@ -56,9 +58,15 @@ import java.time.format.DateTimeFormatter
 private val HM: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 @Composable
-fun HomeScreen(refresh: Int, onOpenSettings: () -> Unit) {
+fun HomeScreen(
+    refresh: Int,
+    ambient: Boolean = false,
+    ambientTick: Int = 0,
+    onOpenSettings: () -> Unit,
+) {
     val context = LocalContext.current
-    val duties = remember(refresh) { ScheduleRepository.load(context) }
+    val version by ScheduleRepository.version.collectAsState()
+    val duties = remember(refresh, version) { ScheduleRepository.load(context) }
     val settings = remember(refresh) { SettingsStore.load(context) }
 
     var now by remember { mutableStateOf(ZonedDateTime.now()) }
@@ -67,6 +75,13 @@ fun HomeScreen(refresh: Int, onOpenSettings: () -> Unit) {
             now = ZonedDateTime.now()
             delay(1000L - System.currentTimeMillis() % 1000L)
         }
+    }
+
+    // 상시표시 중에는 1분마다 오는 ambientTick 으로 시각을 갱신
+    val ambientNow = remember(ambientTick, ambient) { ZonedDateTime.now() }
+    if (ambient) {
+        AmbientHero(ambientNow, duties, settings)
+        return
     }
 
     val nowI = now.toInstant()
@@ -338,6 +353,54 @@ private fun UpcomingRow(d: Duty) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+    }
+}
+
+/**
+ * 상시표시(AOD) 화면: 화면 손상을 막기 위해 검은 바탕에 글자만, 색 배경 없이.
+ */
+@Composable
+private fun AmbientHero(now: ZonedDateTime, duties: List<Duty>, settings: AlarmSettings) {
+    val nowI = now.toInstant()
+    val today = now.toLocalDate()
+    val focus = ScheduleLogic.focus(duties, today, nowI)
+    val alarm = AlarmPlanner.nextAny(duties, settings, nowI)
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Palette.Black)
+            .padding(horizontal = 24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val dayLabel = Fmt.day(focus?.date ?: today)
+        Text(dayLabel, color = Palette.Dim, fontSize = 11.sp)
+        if (focus != null) {
+            val line = when (focus.type) {
+                DutyType.FLIGHT -> Fmt.flightLine(focus)
+                else -> Fmt.dutyLine(focus)
+            }
+            Text(line, color = Palette.Gray, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Text(
+            HM.format(now),
+            color = Palette.White,
+            fontSize = 46.sp,
+            fontWeight = FontWeight.Normal,
+            fontFamily = FontFamily.Monospace,
+        )
+        Text("${Fmt.zoneLabel(nowI)} · ${Fmt.utc(nowI)}", color = Palette.Dim, fontSize = 11.sp)
+        if (focus != null && focus.type == DutyType.FLIGHT) {
+            Spacer(Modifier.height(6.dp))
+            val show = focus.showup?.let { "SHOW ${Fmt.local(it)}" } ?: ""
+            val std = focus.firstLeg?.let { "STD ${Fmt.local(it.std)}" } ?: ""
+            Text("$show   $std", color = Palette.Gray, fontSize = 14.sp, fontFamily = FontFamily.Monospace)
+        }
+        if (alarm != null) {
+            Spacer(Modifier.height(4.dp))
+            Text("ALM ${Fmt.local(alarm.at)}", color = Palette.Dim, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
         }
     }
 }

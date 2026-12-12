@@ -1,9 +1,17 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+// 캘린더 피드 주소는 저장소에 올리지 않고 local.properties 에만 둡니다
+//   calendar.url=https://script.google.com/macros/s/.../exec?token=...
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
 }
 
 android {
@@ -15,7 +23,8 @@ android {
         minSdk = 30
         targetSdk = 35
         versionCode = 1
-        versionName = "0.1"
+        versionName = "0.2"
+        buildConfigField("String", "CALENDAR_URL", "\"${localProps.getProperty("calendar.url", "")}\"")
     }
 
     buildTypes {
@@ -31,6 +40,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -51,4 +61,6 @@ dependencies {
     implementation("androidx.wear.compose:compose-foundation:1.4.1")
 
     implementation("androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.1")
+    implementation("androidx.wear:wear:1.3.0")
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
 }

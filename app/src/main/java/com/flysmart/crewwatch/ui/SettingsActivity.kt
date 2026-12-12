@@ -37,6 +37,7 @@ import androidx.wear.compose.material.Scaffold
 import androidx.wear.compose.material.Text
 import com.flysmart.crewwatch.alarm.AlarmScheduler
 import com.flysmart.crewwatch.data.AlarmSettings
+import com.flysmart.crewwatch.data.CalendarSync
 import com.flysmart.crewwatch.data.DepartMode
 import com.flysmart.crewwatch.data.Fmt
 import com.flysmart.crewwatch.data.ScheduleRepository
@@ -54,6 +55,7 @@ class SettingsActivity : ComponentActivity() {
 private fun SettingsScreen() {
     val context = LocalContext.current
     var s by remember { mutableStateOf(SettingsStore.load(context)) }
+    var syncStatus by remember { mutableStateOf(CalendarSync.status(context)) }
     val listState = rememberScalingLazyListState()
 
     fun update(newS: AlarmSettings) {
@@ -129,6 +131,18 @@ private fun SettingsScreen() {
                 }
 
                 item {
+                    SettingChip("구글 캘린더 동기화", syncStatus) {
+                        if (CalendarSync.isConfigured) {
+                            CalendarSync.syncNow(context)
+                            Toast.makeText(context, "캘린더에서 스케줄을 받아옵니다", Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(context, "캘린더 주소가 설정되지 않았습니다", Toast.LENGTH_SHORT).show()
+                        }
+                        syncStatus = CalendarSync.status(context)
+                    }
+                }
+
+                item {
                     SettingChip("테스트", "1분 후 알람 울리기") {
                         AlarmScheduler.testInOneMinute(context)
                         Toast.makeText(context, "1분 후 알람이 울립니다", Toast.LENGTH_SHORT).show()
@@ -136,10 +150,10 @@ private fun SettingsScreen() {
                 }
 
                 item {
-                    SettingChip("샘플 스케줄", "오늘 기준으로 다시 만들기") {
+                    SettingChip("저장된 스케줄 지우기", "기본 스케줄로 되돌리기") {
                         ScheduleRepository.clear(context)
                         AlarmScheduler.rescheduleAll(context)
-                        Toast.makeText(context, "샘플 스케줄을 불러왔습니다", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "저장된 스케줄을 지웠습니다", Toast.LENGTH_SHORT).show()
                     }
                 }
             }

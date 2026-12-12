@@ -4,6 +4,8 @@ import android.content.Context
 import com.flysmart.crewwatch.model.Duty
 import com.flysmart.crewwatch.model.DutyType
 import com.flysmart.crewwatch.model.Leg
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
@@ -18,6 +20,10 @@ import java.time.LocalDate
 object ScheduleRepository {
     private const val PREF = "schedule"
     private const val KEY_JSON = "json"
+
+    private val _version = MutableStateFlow(0)
+    /** 스케줄이 바뀔 때마다 1씩 증가 → 화면이 이 값을 보고 다시 그림 */
+    val version: StateFlow<Int> = _version
 
     fun load(context: Context): List<Duty> {
         // 1순위: 저장된 스케줄  2순위: app/src/main/assets/schedule.json  3순위: 샘플
@@ -40,10 +46,12 @@ object ScheduleRepository {
     fun save(context: Context, json: String) {
         parse(json) // 형식이 틀리면 여기서 예외가 나서 저장하지 않음
         context.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putString(KEY_JSON, json).apply()
+        _version.value++
     }
 
     fun clear(context: Context) {
         context.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().remove(KEY_JSON).apply()
+        _version.value++
     }
 
     fun parse(json: String): List<Duty> {
