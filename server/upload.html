@@ -38,12 +38,82 @@
   .msg { font-size:14px; line-height:1.6; }
   .err { color:var(--red); }
   .ok { color:var(--green); }
+  .tabs { display:flex; gap:8px; margin:0 0 14px; }
+  .tabs button { margin:0; padding:10px; font-size:15px; background:var(--card); color:var(--dim); border:1px solid var(--line); }
+  .tabs button.on { background:var(--cyan); color:#041418; border-color:var(--cyan); }
+  .duty { display:flex; gap:10px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); }
+  .duty:last-child { border-bottom:0; }
+  .bar { width:5px; align-self:stretch; border-radius:3px; flex:0 0 auto; }
+  .duty .main { flex:1; font-size:14px; line-height:1.45; min-width:0; }
+  .duty .main small { color:var(--dim); display:block; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .duty .acts { display:flex; gap:6px; }
+  .duty .acts button { width:auto; margin:0; padding:8px 10px; font-size:13px; background:#1d2027; color:var(--fg); }
+  .duty .acts button.del { color:var(--red); }
+  .f label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--dim); margin-bottom:10px; }
+  .f input, .f select { background:#0f1115; border:1px solid var(--line); color:var(--fg); border-radius:8px; padding:9px; font-size:16px; width:100%; }
+  .leg { border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:10px; }
+  .leg .grid3 { display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:8px; }
+  .leg .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .leg .head { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--dim); margin-bottom:8px; }
+  .leg .head button { width:auto; margin:0; padding:4px 10px; font-size:12px; background:#1d2027; color:var(--red); }
+  button.sub { background:#1d2027; color:var(--fg); font-weight:600; }
+  .hint { font-size:12px; color:var(--dim); line-height:1.5; margin:-4px 0 10px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>스케줄 올리기</h1>
-  <p class="sub">CWP 로스터 엑셀(.xlsx)을 고르면 내 비행 일정을 구글 캘린더에 넣고, 워치는 캘린더에서 1시간마다 받아갑니다. 엑셀은 이 화면 안에서만 읽습니다.</p>
+  <h1>Crew Watch 스케줄</h1>
+  <p class="sub">여기서 바꾼 일정은 구글 캘린더에 저장되고, 워치는 1시간마다 받아갑니다. 바로 받으려면 워치 → 알람 설정 → 구글 캘린더 동기화.</p>
+
+  <div class="tabs">
+    <button id="tabBtnList" class="on">일정</button>
+    <button id="tabBtnRoster">로스터 올리기</button>
+  </div>
+
+  <section id="tabList">
+    <div class="card" id="list"><div class="msg">불러오는 중…</div></div>
+    <button class="pri" id="btnAdd">+ 일정 추가</button>
+
+    <div class="card f" id="editor" style="display:none; margin-top:14px">
+      <div style="font-weight:700; margin-bottom:10px" id="edTitle">일정 추가</div>
+      <label>종류
+        <select id="edType">
+          <option value="FLIGHT">비행</option>
+          <option value="HOME_SBY">홈 스탠바이</option>
+          <option value="COMPANY_SBY">회사 대기</option>
+          <option value="RESERVE">리저브</option>
+          <option value="OFF">OFF / 휴무</option>
+        </select>
+      </label>
+      <label>날짜 (쇼업 또는 시작하는 날, 한국 날짜)<input id="edDate" type="date"></label>
+
+      <div id="edFlight">
+        <div id="edLegs"></div>
+        <button class="sub" id="btnLeg" type="button">+ 구간 추가</button>
+        <div style="height:10px"></div>
+        <label>쇼업 시각 (비우면 자동: 국내선 60분 / 국제선 95분 / 외항 80분 전)<input id="edSU" type="time"></label>
+        <label>기종 (선택)<input id="edAcft" placeholder="32A, 3QR …"></label>
+        <p class="hint">시각은 각 공항 현지시각으로 입력하세요. 도착이 다음 날이면 도착 날짜를 바꿔 주세요.</p>
+      </div>
+
+      <div id="edStby" style="display:none">
+        <div class="grid">
+          <label>시작<input id="edStart" type="time"></label>
+          <label>종료 (다음 날이어도 됨)<input id="edEnd" type="time"></label>
+        </div>
+        <label>장소 (선택)<input id="edPlace" placeholder="ICN, 회사 …"></label>
+      </div>
+
+      <div id="edOff" style="display:none">
+        <label>이름 (선택)<input id="edNote" placeholder="OFF, ATDO …"></label>
+      </div>
+
+      <button class="go" id="btnSave">저장</button>
+      <button class="sub" id="btnCancel" type="button">취소</button>
+    </div>
+  </section>
+
+  <section id="tabRoster" style="display:none">
 
   <div class="card">
     <label class="file" for="f"><b>로스터 파일 선택</b><br><span id="fname">cwpCrewRosterReport….xlsx</span></label>
@@ -64,6 +134,7 @@
   <button class="pri" id="btnPreview" disabled>미리보기</button>
   <div class="card" id="result" style="display:none"></div>
   <button class="go" id="btnApply" disabled>캘린더에 반영</button>
+  </section>
 </main>
 
 <script>
@@ -196,6 +267,138 @@ $('btnApply').addEventListener('click', () => {
     })
     .applyRoster(TOKEN, payload());
 });
+
+/* ---------------- 일정 관리 ---------------- */
+const TYPE = {
+  FLIGHT: ['비행', 'var(--cyan)'], HOME_SBY: ['홈 스탠바이', '#b79cff'], COMPANY_SBY: ['회사 대기', '#ff8fb8'],
+  RESERVE: ['리저브', 'var(--green)'], LAYOVER: ['레이오버', 'var(--dim)'], OFF: ['OFF', 'var(--dim)'],
+};
+let duties = [], editingId = null;
+
+function showTab(which) {
+  $('tabList').style.display = which === 'list' ? '' : 'none';
+  $('tabRoster').style.display = which === 'roster' ? '' : 'none';
+  $('tabBtnList').classList.toggle('on', which === 'list');
+  $('tabBtnRoster').classList.toggle('on', which === 'roster');
+  if (which === 'list') loadList();
+}
+$('tabBtnList').onclick = () => showTab('list');
+$('tabBtnRoster').onclick = () => showTab('roster');
+
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+function dayLabel(d) {
+  const w = '일월화수목금토'[new Date(d + 'T12:00:00').getDay()];
+  return Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) + ' (' + w + ')';
+}
+
+function loadList() {
+  $('list').innerHTML = '<div class="msg">불러오는 중…</div>';
+  google.script.run
+    .withSuccessHandler(items => {
+      duties = items;
+      $('list').innerHTML = items.length ? items.map((d, i) => {
+        const t = TYPE[d.type] || [d.type, 'var(--dim)'];
+        const head = d.type === 'FLIGHT' ? `쇼업 ${esc(d.showup)} · ${esc(d.title)}` : t[0];
+        return `<div class="duty"><span class="bar" style="background:${t[1]}"></span>
+          <div class="main"><b>${dayLabel(d.date)}</b> ${head}<small>${esc(d.summary)}</small></div>
+          <div class="acts"><button data-e="${i}">수정</button><button class="del" data-d="${i}">삭제</button></div></div>`;
+      }).join('') : '<div class="msg">앞으로 45일 동안 일정이 없습니다</div>';
+      $('list').querySelectorAll('[data-e]').forEach(b => b.onclick = () => openEditor(duties[b.dataset.e]));
+      $('list').querySelectorAll('[data-d]').forEach(b => b.onclick = () => removeDuty(duties[b.dataset.d]));
+    })
+    .withFailureHandler(err => { $('list').innerHTML = `<div class="msg err">불러오기 실패: ${esc(err.message)}</div>`; })
+    .listDuties(TOKEN);
+}
+
+function legRow(l, i) {
+  l = l || {};
+  const date = $('edDate').value;
+  return `<div class="leg" data-leg>
+    <div class="head"><span>구간 ${i + 1}</span><button type="button" data-rm>삭제</button></div>
+    <div class="grid3">
+      <label>편명<input data-k="flt" value="${esc(l.flt || '')}" placeholder="KE739" autocapitalize="characters"></label>
+      <label>출발<input data-k="dep" value="${esc(l.dep || '')}" placeholder="ICN" maxlength="3" autocapitalize="characters"></label>
+      <label>도착<input data-k="arr" value="${esc(l.arr || '')}" placeholder="KIX" maxlength="3" autocapitalize="characters"></label>
+    </div>
+    <div class="grid2">
+      <label>출발 날짜<input data-k="stdDate" type="date" value="${esc(l.stdDate || date)}"></label>
+      <label>STD (현지)<input data-k="stdTime" type="time" value="${esc(l.stdTime || '')}"></label>
+      <label>도착 날짜<input data-k="staDate" type="date" value="${esc(l.staDate || l.stdDate || date)}"></label>
+      <label>STA (현지)<input data-k="staTime" type="time" value="${esc(l.staTime || '')}"></label>
+    </div></div>`;
+}
+function readLegs() {
+  return [...$('edLegs').querySelectorAll('[data-leg]')].map(el => {
+    const o = {}; el.querySelectorAll('[data-k]').forEach(inp => o[inp.dataset.k] = inp.value.trim()); return o;
+  });
+}
+function renderLegs(legs) {
+  $('edLegs').innerHTML = legs.map(legRow).join('');
+  $('edLegs').querySelectorAll('[data-rm]').forEach((b, i) => b.onclick = () => {
+    const cur = readLegs(); cur.splice(i, 1); renderLegs(cur.length ? cur : [{}]);
+  });
+}
+function syncTypeFields() {
+  const t = $('edType').value;
+  $('edFlight').style.display = t === 'FLIGHT' ? '' : 'none';
+  $('edStby').style.display = (t === 'HOME_SBY' || t === 'COMPANY_SBY' || t === 'RESERVE') ? '' : 'none';
+  $('edOff').style.display = t === 'OFF' ? '' : 'none';
+}
+$('edType').onchange = syncTypeFields;
+$('btnLeg').onclick = () => {
+  const cur = readLegs(), prev = cur[cur.length - 1] || {};
+  cur.push({ dep: prev.arr || '', stdDate: prev.staDate || $('edDate').value, staDate: prev.staDate || $('edDate').value });
+  renderLegs(cur);
+};
+
+function openEditor(d) {
+  editingId = d ? d.id : null;
+  $('edTitle').textContent = d ? '일정 수정' : '일정 추가';
+  $('edType').value = d ? (d.type === 'LAYOVER' ? 'OFF' : d.type) : 'FLIGHT';
+  $('edDate').value = d ? d.date : new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  $('edSU').value = d && d.showup ? d.showup : '';
+  $('edAcft').value = d && d.acft ? d.acft : '';
+  $('edStart').value = d && d.start ? d.start : '';
+  $('edEnd').value = d && d.end ? d.end : '';
+  $('edPlace').value = d && d.place ? d.place : '';
+  $('edNote').value = d && d.type === 'OFF' ? d.title : '';
+  renderLegs(d && d.legs ? d.legs : [{}]);
+  syncTypeFields();
+  $('editor').style.display = 'block';
+  $('btnAdd').style.display = 'none';
+  $('editor').scrollIntoView({ behavior: 'smooth' });
+}
+function closeEditor() { $('editor').style.display = 'none'; $('btnAdd').style.display = ''; editingId = null; }
+$('btnAdd').onclick = () => openEditor(null);
+$('btnCancel').onclick = closeEditor;
+
+$('btnSave').onclick = () => {
+  const x = { id: editingId, type: $('edType').value, date: $('edDate').value };
+  if (x.type === 'FLIGHT') { x.legs = readLegs(); x.showup = $('edSU').value; x.acft = $('edAcft').value; }
+  else if (x.type === 'OFF') { x.note = $('edNote').value; }
+  else { x.start = $('edStart').value; x.end = $('edEnd').value; x.place = $('edPlace').value; }
+  $('btnSave').disabled = true; $('btnSave').textContent = '저장하는 중…';
+  google.script.run
+    .withSuccessHandler(() => {
+      $('btnSave').disabled = false; $('btnSave').textContent = '저장';
+      closeEditor(); loadList();
+    })
+    .withFailureHandler(err => {
+      $('btnSave').disabled = false; $('btnSave').textContent = '저장';
+      alert('저장 실패: ' + err.message);
+    })
+    .saveDuty(TOKEN, x);
+};
+
+function removeDuty(d) {
+  if (!confirm(dayLabel(d.date) + ' ' + d.title + ' 일정을 지울까요?')) return;
+  google.script.run
+    .withSuccessHandler(loadList)
+    .withFailureHandler(err => alert('삭제 실패: ' + err.message))
+    .deleteDuty(TOKEN, d.id);
+}
+
+loadList();
 </script>
 </body>
 </html>

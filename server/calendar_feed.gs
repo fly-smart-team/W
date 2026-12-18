@@ -360,3 +360,141 @@ function publicPlan_(plan) {
 
 /** 웹 페이지에서 HTML 파일을 포함할 때 사용 */
 function include_(name) { return HtmlService.createHtmlOutputFromFile(name).getContent(); }
+
+/* =====================================================================
+ *  일정 관리 (휴대폰에서 목록·수정·추가·삭제)
+ * ===================================================================== */
+
+const STBY_LABEL = { HOME_SBY: 'STBY', COMPANY_SBY: '회사대기', RESERVE: 'RSV' };
+
+/** 다가오는 #iflight 일정 목록 (편집용 현지시각 포함) */
+function listDuties(token) {
+  if (!tokenOk_(token)) throw new Error('unauthorized');
+  const now = new Date();
+  const from = new Date(now.getTime() - 12 * 3600000);
+  const to = new Date(now.getTime() + 45 * 86400000);
+  const out = [];
+  CalendarApp.getDefaultCalendar().getEvents(from, to).forEach(ev => {
+    if ((ev.getDescription() || '').indexOf(CFG.TAG) < 0) return;
+    const d = toDuty_(ev);
+    if (!d) return;
+    const item = { id: ev.getId(), type: d.type, date: d.date, title: ev.getTitle(), place: d.place || '', note: d.note || '' };
+    if (d.type === 'FLIGHT') {
+      const first = d.legs[0];
+      item.showup = Utilities.formatDate(new Date(d.showup), tz_(first.dep), 'HH:mm');
+      item.acft = d.legs[0].acft || '';
+      item.legs = d.legs.map(l => ({
+        flt: l.flt, dep: l.dep, arr: l.arr,
+        stdDate: Utilities.formatDate(new Date(l.std), tz_(l.dep), 'yyyy-MM-dd'),
+        stdTime: Utilities.formatDate(new Date(l.std), tz_(l.dep), 'HH:mm'),
+        staDate: Utilities.formatDate(new Date(l.sta), tz_(l.arr), 'yyyy-MM-dd'),
+        staTime: Utilities.formatDate(new Date(l.sta), tz_(l.arr), 'HH:mm'),
+      }));
+      item.summary = d.legs.map(l => l.flt + ' ' + l.dep + '-' + l.arr).join(', ');
+    } else if (d.start) {
+      item.start = Utilities.formatDate(new Date(d.start), CFG.HOME_TZ, 'HH:mm');
+      item.end = Utilities.formatDate(new Date(d.end), CFG.HOME_TZ, 'HH:mm');
+      item.summary = item.start + '–' + item.end + (item.place ? ' · ' + item.place : '');
+    } else {
+      item.summary = ev.getTitle();
+    }
+    out.push(item);
+  });
+  out.sort((a, b) => (a.date + (a.showup || a.start || '')).localeCompare(b.date + (b.showup || b.start || '')));
+  return out;
+}
+
+/**
+ * 일정 저장 (id 있으면 수정, 없으면 추가)
+ *  FLIGHT:      { type, date, legs:[{flt,dep,stdDate,stdTime,arr,staDate,staTime}], showup:'HH:mm'|'' , acft }
+ *  HOME_SBY 등: { type, date, start:'HH:mm', end:'HH:mm', place }
+ *  OFF:         { type, date, note }
+ */
+function saveDuty(token, x) {
+  if (!tokenOk_(token)) throw new Error('unauthorized');
+  const cal = CalendarApp.getDefaultCalendar();
+  const built = buildManual_(x);
+  let ev = x.id ? cal.getEventById(x.id) : null;
+  if (ev && ev.isAllDayEvent() !== built.allDay) { ev.deleteEvent(); ev = null; }
+  if (ev) {
+    ev.setTitle(built.title);
+    if (built.allDay) ev.setAllDayDate(built.start); else ev.setTime(built.start, built.end);
+    ev.setDescription(built.desc);
+    ev.setLocation(built.location || '');
+  } else {
+    ev = built.allDay
+      ? cal.createAllDayEvent(built.title, built.start, { description: built.desc })
+      : cal.createEvent(built.title, built.start, built.end, { description: built.desc, location: built.location || '' });
+    ev.setColor(built.color);
+  }
+  return { ok: true, id: ev.getId() };
+}
+
+function deleteDuty(token, id) {
+  if (!tokenOk_(token)) throw new Error('unauthorized');
+  const ev = CalendarApp.getDefaultCalendar().getEventById(id);
+  if (!ev) throw new Error('일정을 찾지 못했습니다');
+  if ((ev.getDescription() || '').indexOf(CFG.TAG) < 0) throw new Error('Crew Watch 일정이 아닙니다');
+  ev.deleteEvent();
+  return { ok: true };
+}
+
+function buildManual_(x) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(x.date || '')) throw new Error('날짜를 확인하세요');
+
+  if (x.type === 'OFF') {
+    const day = Utilities.parseDate(x.date + ' 00:00', CFG.HOME_TZ, 'yyyy-MM-dd HH:mm');
+    const title = (x.note || 'OFF').trim();
+    return { allDay: true, title: title, start: day, desc: title + '\n\n' + CFG.TAG, color: '2' };
+  }
+
+  if (x.type === 'FLIGHT') {
+    const legs = (x.legs || []).filter(l => l.flt && l.dep && l.arr).map(l => {
+      const flt = String(l.flt).trim().toUpperCase().replace(/\s+/g, '');
+      const dep = String(l.dep).trim().toUpperCase(), arr = String(l.arr).trim().toUpperCase();
+      const std = parseLocal_((l.stdDate || x.date) + ' ' + l.stdTime, tz_(dep));
+      let sta = parseLocal_((l.staDate || l.stdDate || x.date) + ' ' + l.staTime, tz_(arr));
+      if (!std || !sta) throw new Error(flt + ' 시각을 확인하세요');
+      if (!l.staDate && sta < std) sta = new Date(sta.getTime() + 86400000);
+      return { flt: flt, dep: dep, arr: arr, std: std, sta: sta, acft: (x.acft || '').trim().toUpperCase(), fo: '' };
+    }).sort((a, b) => a.std - b.std);
+    if (legs.length === 0) throw new Error('구간을 하나 이상 입력하세요');
+    const first = legs[0], last = legs[legs.length - 1];
+    let showup, reportMin;
+    if (/^\d{1,2}:\d{2}$/.test(x.showup || '')) {
+      const stdDay = Utilities.formatDate(first.std, tz_(first.dep), 'yyyy-MM-dd');
+      showup = parseLocal_(stdDay + ' ' + x.showup, tz_(first.dep));
+      if (showup > first.std) showup = new Date(showup.getTime() - 86400000);
+      reportMin = Math.round((first.std - showup) / 60000);
+    } else {
+      reportMin = reportMin_(legs, DEFAULT_SU);
+      showup = new Date(first.std.getTime() - reportMin * 60000);
+    }
+    const d = { legs: legs, showup: showup, end: last.sta, reportMin: reportMin };
+    const desc = dutyDesc_(d).replace('(로스터 업로드)', '(직접 입력)');
+    return {
+      allDay: false,
+      title: first.arr + ' ' + Utilities.formatDate(showup, tz_(first.dep), 'HH:mm'),
+      start: showup, end: last.sta, desc: desc,
+      location: [first.dep].concat(legs.map(l => l.arr)).join(' - '), color: '4',
+    };
+  }
+
+  // 홈 스탠바이 / 회사 대기 / 리저브
+  const label = STBY_LABEL[x.type];
+  if (!label) throw new Error('알 수 없는 종류: ' + x.type);
+  const start = parseLocal_(x.date + ' ' + x.start, CFG.HOME_TZ);
+  let end = parseLocal_(x.date + ' ' + x.end, CFG.HOME_TZ);
+  if (!start || !end) throw new Error('시작·종료 시각을 확인하세요');
+  if (end <= start) end = new Date(end.getTime() + 86400000);
+  const place = (x.place || (x.type === 'COMPANY_SBY' ? '회사' : 'ICN')).trim();
+  const kind = { HOME_SBY: '홈 스탠바이', COMPANY_SBY: '회사 대기', RESERVE: '리저브' }[x.type];
+  const hm = t => Utilities.formatDate(t, CFG.HOME_TZ, 'HH:mm');
+  return {
+    allDay: false,
+    title: label + ' ' + hm(start),
+    start: start, end: end,
+    desc: label + ' ' + place + ' ' + hm(start) + '–' + hm(end) + ' · ' + kind + '\n\n' + CFG.TAG,
+    location: place, color: '5',
+  };
+}
