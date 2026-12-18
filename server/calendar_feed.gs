@@ -1,15 +1,17 @@
 /**
- * Crew Watch 캘린더 피드 (Google Apps Script)
+ * Crew Watch 서버 (Google Apps Script) — 파일 2개: 이 Code.gs + upload.html
  *
- * 구글 캘린더에서 설명에 "#iflight"가 있는 일정을 읽어
- * 워치 앱이 쓰는 스케줄 JSON으로 바꿔서 내보냅니다.
+ *  ① 로스터 업로드 페이지: 휴대폰에서 CWP 로스터 엑셀을 올리면 구글 캘린더에 비행 일정을 만들고 고침
+ *     주소:  웹앱URL?token=TOKEN&page=upload
+ *  ② 워치 피드: 캘린더의 "#iflight" 일정을 워치 앱이 쓰는 JSON으로 내보냄
+ *     주소:  웹앱URL?token=TOKEN
  *
- * 설정 방법 (README의 "구글 캘린더 연동" 참고)
- *  1) script.google.com → 새 프로젝트 → 이 코드 붙여넣기
- *  2) 프로젝트 설정(톱니바퀴) → 스크립트 속성 → TOKEN 추가 (아무도 모를 긴 문자열)
- *  3) 함수 선택에서 testFeed 실행 → 캘린더 권한 허용 → 로그에서 결과 확인
+ * 설정 (처음 한 번) — README "구글 캘린더 연동" 참고
+ *  1) script.google.com → 새 프로젝트 → Code.gs 에 이 파일, + → HTML → 이름 upload → upload.html 붙여넣기
+ *  2) 프로젝트 설정 → 스크립트 속성 → TOKEN = 남이 모를 긴 문자열
+ *  3) testFeed 실행 → 캘린더 권한 허용
  *  4) 배포 → 새 배포 → 웹 앱 / 실행: 나 / 액세스: 모든 사용자 → URL 복사
- *  5) 워치 앱 local.properties 에  calendar.url=웹앱URL?token=TOKEN값  추가
+ *  5) 워치 앱 local.properties:  calendar.url=웹앱URL?token=TOKEN
  */
 
 const CFG = {
@@ -23,11 +25,15 @@ const CFG = {
     ICN: 'Asia/Seoul', GMP: 'Asia/Seoul', CJU: 'Asia/Seoul', PUS: 'Asia/Seoul', RSU: 'Asia/Seoul',
     CJJ: 'Asia/Seoul', TAE: 'Asia/Seoul', KWJ: 'Asia/Seoul', USN: 'Asia/Seoul', MWX: 'Asia/Seoul',
     NRT: 'Asia/Tokyo', HND: 'Asia/Tokyo', KIX: 'Asia/Tokyo', NGO: 'Asia/Tokyo', FUK: 'Asia/Tokyo',
-    CTS: 'Asia/Tokyo', OKA: 'Asia/Tokyo',
+    CTS: 'Asia/Tokyo', OKA: 'Asia/Tokyo', SDJ: 'Asia/Tokyo', KMQ: 'Asia/Tokyo', KOJ: 'Asia/Tokyo',
+    NGS: 'Asia/Tokyo', KMJ: 'Asia/Tokyo', AOJ: 'Asia/Tokyo', OKJ: 'Asia/Tokyo', TAK: 'Asia/Tokyo',
     PEK: 'Asia/Shanghai', PKX: 'Asia/Shanghai', PVG: 'Asia/Shanghai', CAN: 'Asia/Shanghai',
     SZX: 'Asia/Shanghai', TAO: 'Asia/Shanghai', SHE: 'Asia/Shanghai', DLC: 'Asia/Shanghai',
     HKG: 'Asia/Hong_Kong', MFM: 'Asia/Macau', TPE: 'Asia/Taipei', MNL: 'Asia/Manila',
-    BKK: 'Asia/Bangkok', SGN: 'Asia/Ho_Chi_Minh', HAN: 'Asia/Ho_Chi_Minh', DAD: 'Asia/Ho_Chi_Minh',
+    TSN: 'Asia/Shanghai', XIY: 'Asia/Shanghai', CTU: 'Asia/Shanghai', TFU: 'Asia/Shanghai', YNJ: 'Asia/Shanghai',
+    ULN: 'Asia/Ulaanbaatar', UBN: 'Asia/Ulaanbaatar', VVO: 'Asia/Vladivostok', KHH: 'Asia/Taipei', RMQ: 'Asia/Taipei',
+    BKK: 'Asia/Bangkok', CNX: 'Asia/Bangkok', HKT: 'Asia/Bangkok', CXR: 'Asia/Ho_Chi_Minh', PQC: 'Asia/Ho_Chi_Minh',
+    CEB: 'Asia/Manila', CRK: 'Asia/Manila', BKI: 'Asia/Kuching', SPN: 'Pacific/Saipan', ROR: 'Pacific/Palau', SGN: 'Asia/Ho_Chi_Minh', HAN: 'Asia/Ho_Chi_Minh', DAD: 'Asia/Ho_Chi_Minh',
     SIN: 'Asia/Singapore', KUL: 'Asia/Kuala_Lumpur', CGK: 'Asia/Jakarta', DPS: 'Asia/Makassar',
     LAX: 'America/Los_Angeles', SFO: 'America/Los_Angeles', SEA: 'America/Los_Angeles',
     JFK: 'America/New_York', IAD: 'America/New_York', ATL: 'America/New_York',
@@ -37,11 +43,21 @@ const CFG = {
 };
 
 function doGet(e) {
-  const token = PropertiesService.getScriptProperties().getProperty('TOKEN');
-  if (!token || !e || !e.parameter || e.parameter.token !== token) {
-    return json_({ error: 'unauthorized' });
+  const p = (e && e.parameter) || {};
+  if (!tokenOk_(p.token)) return json_({ error: 'unauthorized' });
+  if (p.page === 'upload') {
+    const t = HtmlService.createTemplateFromFile('upload');
+    t.token = p.token;
+    return t.evaluate()
+      .setTitle('Crew Watch 스케줄 올리기')
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
   return json_(buildFeed_());
+}
+
+function tokenOk_(t) {
+  const token = PropertiesService.getScriptProperties().getProperty('TOKEN');
+  return !!token && t === token;
 }
 
 /** 편집기에서 실행해 결과를 확인하는 용도 */
@@ -175,3 +191,172 @@ function iso_(d) { return Utilities.formatDate(d, 'UTC', "yyyy-MM-dd'T'HH:mm:ss'
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
+
+/* =====================================================================
+ *  로스터 업로드 → 구글 캘린더
+ *  upload.html 이 엑셀을 읽어 보낸 구간(legs)을 근무 단위로 묶고,
+ *  캘린더의 기존 #iflight 일정과 비교해 만들기/고치기/그대로를 정합니다.
+ * ===================================================================== */
+
+const DOMESTIC = ['ICN', 'GMP', 'CJU', 'PUS', 'CJJ', 'TAE', 'KWJ', 'RSU', 'USN', 'MWX', 'YNY', 'KPO', 'HIN', 'KUV', 'WJU'];
+const GROUP_GAP_HOURS = 6;   // 앞 구간 도착 ~ 다음 구간 출발이 이 시간 이내면 같은 근무
+const DEFAULT_SU = { dom: 60, intlIcn: 95, intlGmp: 95, out: 80 };
+
+/** 미리보기: 캘린더를 바꾸지 않음 */
+function previewRoster(token, payload) {
+  if (!tokenOk_(token)) throw new Error('unauthorized');
+  return publicPlan_(planRoster_(payload));
+}
+
+/** 캘린더에 반영 */
+function applyRoster(token, payload) {
+  if (!tokenOk_(token)) throw new Error('unauthorized');
+  const plan = planRoster_(payload);
+  const cal = CalendarApp.getDefaultCalendar();
+  const done = { create: 0, update: 0, same: 0, delete: 0 };
+  plan.items.forEach(it => {
+    if (it.action === 'create') {
+      const ev = cal.createEvent(it.title, it.start, it.end, { description: it.desc, location: it.location });
+      ev.setColor('4');
+      done.create++;
+    } else if (it.action === 'update') {
+      it.event.setTitle(it.title);
+      it.event.setTime(it.start, it.end);
+      it.event.setDescription(it.desc);
+      it.event.setLocation(it.location);
+      done.update++;
+    } else if (it.action === 'missing' && payload.options && payload.options.deleteMissing) {
+      it.event.deleteEvent();
+      done.delete++;
+    } else if (it.action === 'same') {
+      done.same++;
+    }
+  });
+  return done;
+}
+
+function planRoster_(payload) {
+  const su = Object.assign({}, DEFAULT_SU, (payload.options || {}).su || {});
+  const legs = (payload.legs || []).map(l => {
+    const std = parseLocal_(l.std, tz_(l.dep));
+    const sta = parseLocal_(l.sta, tz_(l.arr));
+    return { flt: l.flt, dep: l.dep, arr: l.arr, std: std, sta: sta, acft: l.acft || '', fo: l.fo || '', stdRaw: l.std, staRaw: l.sta };
+  }).filter(l => l.std && l.sta).sort((a, b) => a.std - b.std);
+
+  // 근무 단위로 묶기
+  const duties = [];
+  legs.forEach(l => {
+    const cur = duties[duties.length - 1];
+    const prev = cur && cur.legs[cur.legs.length - 1];
+    if (prev && prev.arr === l.dep && (l.std - prev.sta) <= GROUP_GAP_HOURS * 3600000) cur.legs.push(l);
+    else duties.push({ legs: [l] });
+  });
+  duties.forEach(d => {
+    const first = d.legs[0], last = d.legs[d.legs.length - 1];
+    d.reportMin = reportMin_(d.legs, su);
+    d.showup = new Date(first.std.getTime() - d.reportMin * 60000);
+    d.end = last.sta;
+    d.date = Utilities.formatDate(d.showup, CFG.HOME_TZ, 'yyyy-MM-dd');
+    d.key = d.date + ':' + first.flt;
+    d.title = first.arr + ' ' + Utilities.formatDate(d.showup, tz_(first.dep), 'HH:mm');
+    d.location = [first.dep].concat(d.legs.map(x => x.arr)).join(' - ');
+    d.desc = dutyDesc_(d);
+  });
+
+  // 기존 캘린더 일정
+  const items = [];
+  if (duties.length === 0) return { items: items, range: null };
+  const from = new Date(duties[0].showup.getTime() - 86400000);
+  const to = new Date(duties[duties.length - 1].end.getTime() + 86400000);
+  const existing = {};
+  CalendarApp.getDefaultCalendar().getEvents(from, to).forEach(ev => {
+    const desc = ev.getDescription() || '';
+    if (desc.indexOf(CFG.TAG) < 0 || ev.isAllDayEvent()) return;
+    const legs0 = parseLegs_(desc, ev.getStartTime());
+    if (legs0.length === 0) return;
+    const key = Utilities.formatDate(ev.getStartTime(), CFG.HOME_TZ, 'yyyy-MM-dd') + ':' + legs0[0].flt;
+    existing[key] = ev;
+  });
+
+  const used = {};
+  duties.forEach(d => {
+    const ev = existing[d.key];
+    let action = 'create';
+    if (ev) {
+      used[d.key] = true;
+      const same = ev.getStartTime().getTime() === d.showup.getTime() && ev.getEndTime().getTime() === d.end.getTime()
+        && (ev.getDescription() || '') === d.desc && ev.getTitle() === d.title;
+      action = same ? 'same' : 'update';
+    }
+    items.push({ action: action, event: ev, title: d.title, start: d.showup, end: d.end, desc: d.desc,
+      location: d.location, duty: d });
+  });
+
+  // 로스터 기간 안인데 로스터에 없는 "앞으로의" 비행 일정 → 삭제 후보 (지난 일정은 건드리지 않음)
+  const rFrom = new Date(Math.max(duties[0].showup.getTime(), Date.now())), rTo = duties[duties.length - 1].end;
+  Object.keys(existing).forEach(k => {
+    if (used[k]) return;
+    const ev = existing[k];
+    if (ev.getStartTime() >= rFrom && ev.getStartTime() <= rTo) {
+      items.push({ action: 'missing', event: ev, title: ev.getTitle(), start: ev.getStartTime(), end: ev.getEndTime() });
+    }
+  });
+  items.sort((a, b) => a.start - b.start);
+  return { items: items };
+}
+
+/** 쇼업까지 몇 분 전인지 (국내선 / ICN 국제선 / GMP 국제선 / 외항 출발) */
+function reportMin_(legs, su) {
+  const dep = legs[0].dep;
+  const intl = legs.some(l => DOMESTIC.indexOf(l.dep) < 0 || DOMESTIC.indexOf(l.arr) < 0);
+  if (DOMESTIC.indexOf(dep) < 0) return su.out;
+  if (!intl) return su.dom;
+  return dep === 'GMP' ? su.intlGmp : su.intlIcn;
+}
+
+function dutyDesc_(d) {
+  const first = d.legs[0], last = d.legs[d.legs.length - 1];
+  const kst = x => Utilities.formatDate(x, CFG.HOME_TZ, 'HH:mm');
+  const md = (x, tz) => Utilities.formatDate(x, tz, 'M/d');
+  const hm = (x, tz) => Utilities.formatDate(x, tz, 'HH:mm');
+  const lines = [];
+  lines.push('SU ' + hm(d.showup, tz_(first.dep)) + ' ' + first.dep + ' → 마지막 도착 ' + md(last.sta, CFG.HOME_TZ) + ' ' + kst(last.sta) + ' (KST)');
+  lines.push('');
+  d.legs.forEach(l => {
+    lines.push('• ' + md(l.std, tz_(l.dep)) + ' ' + l.flt + '  ' + l.dep + ' ' + hm(l.std, tz_(l.dep)) +
+      ' → ' + l.arr + ' ' + md(l.sta, tz_(l.arr)) + ' ' + hm(l.sta, tz_(l.arr)));
+  });
+  const foreign = d.legs.some(l => tz_(l.dep) !== CFG.HOME_TZ || tz_(l.arr) !== CFG.HOME_TZ);
+  if (foreign) lines.push('※ 시각은 각 공항 현지시각');
+  const acft = first.acft ? '기종 ' + first.acft : '';
+  const fo = first.fo ? 'FO ' + first.fo : '';
+  if (acft || fo) lines.push([acft, fo].filter(Boolean).join(' · '));
+  lines.push('쇼업 = STD ' + d.reportMin + '분 전 (로스터 업로드)');
+  lines.push('');
+  lines.push(CFG.TAG);
+  return lines.join('\n');
+}
+
+/** "2026-12-14 21:00" 같은 현지시각 문자열 → Date */
+function parseLocal_(s, tz) {
+  const m = String(s || '').trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  return Utilities.parseDate(m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) + ' ' +
+    ('0' + m[4]).slice(-2) + ':' + m[5], tz, 'yyyy-MM-dd HH:mm');
+}
+
+/** 화면에 보낼 수 있는 형태로 (Date·CalendarEvent 제외) */
+function publicPlan_(plan) {
+  const fmt = x => Utilities.formatDate(x, CFG.HOME_TZ, 'M/d HH:mm');
+  return plan.items.map(it => ({
+    action: it.action,
+    title: it.title,
+    start: fmt(it.start),
+    end: fmt(it.end),
+    legs: it.duty ? it.duty.legs.map(l => l.flt + ' ' + l.dep + '-' + l.arr).join(', ') : '',
+    report: it.duty ? it.duty.reportMin : null,
+  }));
+}
+
+/** 웹 페이지에서 HTML 파일을 포함할 때 사용 */
+function include_(name) { return HtmlService.createHtmlOutputFromFile(name).getContent(); }
